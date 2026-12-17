@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kinetix — Fitness Tracking Frontend
 
-## Getting Started
+A Next.js 16 (App Router) + Tailwind CSS v4 frontend for the Fitness Tracking Laravel Sanctum API.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Landing Page (`/`)**: Athletic marketing hero, biometric & PR preview telemetry, feature showcase, and auth-aware navigation.
+- **Authentication (`/login`, `/register`)**: Server-side BFF with `HttpOnly` Sanctum session cookies, Next.js 16 `src/proxy.ts` route protection, and `422` / `429` error handling.
+- **Dashboard (`/dashboard`)**: Live BMI, BMR, and TDEE overview, quick weight check-in with automatic weight-goal syncing, and active goal progress.
+- **Fitness Profile (`/profile`)**: Create, edit, and delete biometric profiles with real-time computed metrics (`age`, `bmi`, `bmi_category`, `bmr`, `tdee`).
+- **Goals & PRs (`/goals`, `/goals/new`, `/goals/[id]`)**: Full CRUD for body weight and personal record goals, filtering (`type`, `status`, `exercise_name`), pagination, and inline progress logging.
+- **Account Settings (`/account`)**: Update name/email/password, revoke session (sign out), and delete account with explicit email confirmation.
+- **Admin User Management (`/admin/users`)**: Paginated user directory with create/edit/delete modals for admins and a clean `403` panel for non-admin accounts.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Quick Start
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Install dependencies**:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   pnpm install
+   ```
 
-## Learn More
+2. **Configure environment (optional)**:
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   cp .env.example .env.local
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   Defaults to `API_BASE_URL=http://127.0.0.1:8000/api/v1`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. **Run the development server**:
+   ```bash
+   pnpm dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000).
 
-## Deploy on Vercel
+## Scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Command             | Description                                           |
+| ------------------- | ----------------------------------------------------- |
+| `pnpm dev`          | Start development server                              |
+| `pnpm build`        | Build for production                                  |
+| `pnpm start`        | Start production server                               |
+| `pnpm lint`         | Run ESLint                                            |
+| `pnpm typecheck`    | Run `tsc --noEmit`                                    |
+| `pnpm format`       | Format code & sort Tailwind CSS classes with Prettier |
+| `pnpm format:check` | Verify Prettier formatting                            |
+| `pnpm test`         | Run unit tests                                        |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Documentation
+
+- **Frontend Architecture & Guide**: [docs/FRONTEND.md](./docs/FRONTEND.md)
+- **Backend API Specification**: [docs/API.md](./docs/API.md)

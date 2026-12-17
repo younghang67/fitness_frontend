@@ -1,0 +1,130 @@
+import "server-only";
+import type {
+  ApiResourceResponse,
+  GoalStatus,
+  GoalType,
+  PaginatedResponse,
+  User,
+  UserGoal,
+  UserProfile,
+  UserRole,
+} from "@/types/api";
+import { ApiError, requestJson } from "./client";
+
+export interface ListUsersParams {
+  role?: UserRole;
+  search?: string;
+  page?: number;
+  per_page?: number;
+}
+
+export interface ListUserGoalsParams {
+  type?: GoalType;
+  status?: GoalStatus;
+  exercise_name?: string;
+  page?: number;
+  per_page?: number;
+}
+
+export interface CreateUserPayload {
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+}
+
+export interface UpdateUserPayload {
+  name?: string;
+  email?: string;
+  password?: string;
+  password_confirmation?: string;
+}
+
+export async function listUsers(
+  token: string,
+  params?: ListUsersParams
+): Promise<PaginatedResponse<User>> {
+  return requestJson<PaginatedResponse<User>>("/users", {
+    method: "GET",
+    token,
+    query: {
+      role: params?.role,
+      search: params?.search,
+      page: params?.page,
+      per_page: params?.per_page,
+    },
+  });
+}
+
+export async function createUser(token: string, payload: CreateUserPayload): Promise<User> {
+  const response = await requestJson<ApiResourceResponse<User>>("/users", {
+    method: "POST",
+    token,
+    body: payload,
+  });
+  return response.data;
+}
+
+export async function getUser(token: string, userId: number): Promise<User> {
+  const response = await requestJson<ApiResourceResponse<User>>(`/users/${userId}`, {
+    method: "GET",
+    token,
+  });
+  return response.data;
+}
+
+export async function getUserProfile(token: string, userId: number): Promise<UserProfile | null> {
+  try {
+    const response = await requestJson<ApiResourceResponse<UserProfile>>(
+      `/users/${userId}/profile`,
+      {
+        method: "GET",
+        token,
+      }
+    );
+    return response.data;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export async function listUserGoals(
+  token: string,
+  userId: number,
+  params?: ListUserGoalsParams
+): Promise<PaginatedResponse<UserGoal>> {
+  return requestJson<PaginatedResponse<UserGoal>>(`/users/${userId}/goals`, {
+    method: "GET",
+    token,
+    query: {
+      type: params?.type,
+      status: params?.status,
+      exercise_name: params?.exercise_name,
+      page: params?.page,
+      per_page: params?.per_page,
+    },
+  });
+}
+
+export async function updateUser(
+  token: string,
+  userId: number,
+  payload: UpdateUserPayload
+): Promise<User> {
+  const response = await requestJson<ApiResourceResponse<User>>(`/users/${userId}`, {
+    method: "PATCH",
+    token,
+    body: payload,
+  });
+  return response.data;
+}
+
+export async function deleteUser(token: string, userId: number): Promise<void> {
+  await requestJson<void>(`/users/${userId}`, {
+    method: "DELETE",
+    token,
+  });
+}
