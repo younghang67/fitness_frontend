@@ -1,0 +1,79 @@
+"use client";
+
+import { useActionState } from "react";
+import Link from "next/link";
+import { loginAction } from "@/actions/auth";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { FieldError, FieldLabel, Input } from "@/components/ui/form-fields";
+import { INITIAL_ACTION_STATE } from "@/types/api";
+
+export function LoginForm({ nextPath, expired }: { nextPath?: string; expired?: boolean }) {
+  const [state, action, pending] = useActionState(loginAction, INITIAL_ACTION_STATE);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground">Welcome back</h2>
+        <p className="mt-1.5 text-sm text-muted">
+          Sign in to access your fitness metrics, goals, and account settings.
+        </p>
+      </div>
+
+      {expired && state.status === "idle" && (
+        <Alert tone="warning" title="Session expired">
+          Your authentication token is no longer valid. Please sign in again to continue.
+        </Alert>
+      )}
+
+      {state.status === "error" && state.message && (
+        <Alert tone="error" title="Sign in failed">
+          {state.message}
+        </Alert>
+      )}
+
+      <form action={action} className="space-y-4">
+        {nextPath && <input type="hidden" name="next" value={nextPath} />}
+
+        <div>
+          <FieldLabel htmlFor="login-email">Email address</FieldLabel>
+          <Input
+            id="login-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            placeholder="alex@example.com"
+            hasError={Boolean(state.errors?.email)}
+          />
+          <FieldError errors={state.errors?.email} />
+        </div>
+
+        <div>
+          <FieldLabel htmlFor="login-password">Password</FieldLabel>
+          <Input
+            id="login-password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            placeholder="Enter your password"
+            hasError={Boolean(state.errors?.password)}
+          />
+          <FieldError errors={state.errors?.password} />
+        </div>
+
+        <Button type="submit" loading={pending} className="w-full" size="lg">
+          {pending ? "Signing in..." : "Sign in"}
+        </Button>
+      </form>
+
+      <p className="text-center text-sm text-muted">
+        New to Kinetix?{" "}
+        <Link href="/register" className="font-semibold text-accent hover:text-accent-strong">
+          Create an account
+        </Link>
+      </p>
+    </div>
+  );
+}
