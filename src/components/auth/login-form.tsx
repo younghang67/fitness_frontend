@@ -8,7 +8,13 @@ import { Button } from "@/components/ui/button";
 import { FieldError, FieldLabel, Input } from "@/components/ui/form-fields";
 import { INITIAL_ACTION_STATE } from "@/types/api";
 
-export function LoginForm({ nextPath, expired }: { nextPath?: string; expired?: boolean }) {
+export function LoginForm({
+  nextPath,
+  reason,
+}: {
+  nextPath?: string;
+  reason?: "expired" | "deactivated";
+}) {
   const [state, action, pending] = useActionState(loginAction, INITIAL_ACTION_STATE);
 
   return (
@@ -20,9 +26,16 @@ export function LoginForm({ nextPath, expired }: { nextPath?: string; expired?: 
         </p>
       </div>
 
-      {expired && state.status === "idle" && (
+      {reason === "expired" && state.status === "idle" && (
         <Alert tone="warning" title="Session expired">
           Your authentication token is no longer valid. Please sign in again to continue.
+        </Alert>
+      )}
+
+      {reason === "deactivated" && state.status === "idle" && (
+        <Alert tone="error" title="Account deactivated">
+          Your account has been deactivated by an administrator and all active sessions were
+          revoked. Contact an administrator if you need access restored.
         </Alert>
       )}
 

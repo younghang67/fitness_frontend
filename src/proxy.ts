@@ -3,7 +3,15 @@ import type { NextRequest } from "next/server";
 
 const SESSION_COOKIE_NAME = "fitness_session_token";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/profile", "/goals", "/account", "/admin"];
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/profile",
+  "/training",
+  "/goals",
+  "/plans",
+  "/account",
+  "/admin",
+];
 const AUTH_PATHS = ["/login", "/register"];
 
 export function proxy(request: NextRequest) {
@@ -33,7 +41,9 @@ export const config = {
   matcher: [
     "/dashboard/:path*",
     "/profile/:path*",
+    "/training/:path*",
     "/goals/:path*",
+    "/plans/:path*",
     "/account/:path*",
     "/admin/:path*",
     "/login",

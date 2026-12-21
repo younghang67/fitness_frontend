@@ -10,13 +10,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { PageCardsSkeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { listGoals } from "@/lib/api/goals";
-import { listUsers } from "@/lib/api/users";
+import { getUser } from "@/lib/api/users";
 import { requireAuth } from "@/lib/dal";
-import type { GoalStatus, GoalType } from "@/types/api";
+import type { GoalStatus, GoalType, User } from "@/types/api";
 
 export const metadata: Metadata = {
   title: "All Members' Goals — Admin",
-  description: "Admin view to browse, filter, and manage fitness goals across all users.",
+  description: "Admin view to browse and filter fitness goals and PRs across all users.",
 };
 
 const VALID_TYPES: GoalType[] = ["weight", "personal_record"];
@@ -24,10 +24,20 @@ const VALID_STATUSES: GoalStatus[] = ["active", "achieved", "paused", "abandoned
 
 function buildPageUrl(
   page: number,
-  filters: { user_id?: number; type?: string; status?: string; exercise_name?: string }
+  filters: {
+    user_id?: number;
+    user_name?: string;
+    type?: string;
+    status?: string;
+    exercise_name?: string;
+  }
 ): string {
   const params = new URLSearchParams();
-  if (filters.user_id) params.set("user_id", String(filters.user_id));
+  if (filters.user_id) {
+    params.set("user_id", String(filters.user_id));
+  } else if (filters.user_name) {
+    params.set("user_name", filters.user_name);
+  }
   if (filters.type) params.set("type", filters.type);
   if (filters.status) params.set("status", filters.status);
   if (filters.exercise_name) params.set("exercise_name", filters.exercise_name);
@@ -47,6 +57,10 @@ async function AdminGoalsContent({
 
   const rawUserId = typeof params.user_id === "string" ? Number.parseInt(params.user_id, 10) : NaN;
   const userId = Number.isFinite(rawUserId) && rawUserId > 0 ? rawUserId : undefined;
+  const userName =
+    !userId && typeof params.user_name === "string"
+      ? params.user_name.trim() || undefined
+      : undefined;
   const rawType = typeof params.type === "string" ? params.type : undefined;
   const rawStatus = typeof params.status === "string" ? params.status : undefined;
   const exerciseName =
@@ -60,19 +74,29 @@ async function AdminGoalsContent({
     : undefined;
 
   let goalsResponse;
-  let usersResponse;
+  let selectedUser: User | null = null;
   try {
-    [goalsResponse, usersResponse] = await Promise.all([
+    const [goalsResult, userResult] = await Promise.all([
       listGoals(token, {
         user_id: userId,
+        user_name: userName,
         type,
         status,
         exercise_name: exerciseName || undefined,
         page,
         per_page: 12,
       }),
-      listUsers(token, { per_page: 100 }),
+      userId
+        ? getUser(token, userId).catch((err) => {
+            if (err instanceof ApiError && err.status === 404) {
+              return null;
+            }
+            throw err;
+          })
+        : Promise.resolve(null),
     ]);
+    goalsResponse = goalsResult;
+    selectedUser = userResult;
   } catch (error) {
     if (error instanceof ApiError && error.status === 403) {
       return <AdminForbiddenCard userEmail={user.email} resourceLabel="goals across all members" />;
@@ -82,19 +106,16 @@ async function AdminGoalsContent({
 
   const goals = goalsResponse.data;
   const { current_page, last_page, total } = goalsResponse.meta;
-  const userSummaries = usersResponse.data.map((u) => ({
-    id: u.id,
-    name: u.name,
-    email: u.email,
-  }));
-  const selectedUser = userId ? userSummaries.find((u) => u.id === userId) : undefined;
+  const hasFilters = Boolean(userId || userName || type || status || exerciseName);
 
   return (
     <div className="space-y-6">
       <AdminGoalFilters
         basePath="/admin/goals"
-        users={userSummaries}
+        enableUserAutocomplete
         userId={userId}
+        userName={userName}
+        selectedUserLabel={selectedUser?.name}
         type={type}
         status={status}
         exerciseName={exerciseName}
@@ -114,6 +135,18 @@ async function AdminGoalsContent({
           >
             Inspect user profile
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      )}
+
+      {!userId && userName && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface-muted/50 px-4 py-3 text-sm">
+          <span className="text-muted">
+            Filtered to member names matching{" "}
+            <strong className="text-foreground">&ldquo;{userName}&rdquo;</strong>
+          </span>
+          <Link href="/admin/goals" className={buttonClasses({ variant: "outline", size: "sm" })}>
+            Clear member filter
           </Link>
         </div>
       )}
@@ -138,11 +171,11 @@ async function AdminGoalsContent({
             </div>
             <h2 className="mt-4 text-base font-semibold text-foreground">No matching goals</h2>
             <p className="mt-1 text-sm text-muted">
-              {userId || type || status || exerciseName
+              {hasFilters
                 ? "Try adjusting or clearing your filters to view goals across all users."
                 : "No users have created fitness goals yet."}
             </p>
-            {(userId || type || status || exerciseName) && (
+            {hasFilters && (
               <div className="mt-5 flex justify-center">
                 <Link
                   href="/admin/goals"
@@ -157,7 +190,7 @@ async function AdminGoalsContent({
       ) : (
         <div className="grid gap-5 md:grid-cols-2">
           {goals.map((goal) => (
-            <GoalCard key={goal.id} goal={goal} showOwner />
+            <GoalCard key={goal.id} goal={goal} showOwner readOnly={goal.user_id !== user.id} />
           ))}
         </div>
       )}
@@ -168,6 +201,7 @@ async function AdminGoalsContent({
             <Link
               href={buildPageUrl(current_page - 1, {
                 user_id: userId,
+                user_name: userName,
                 type,
                 status,
                 exercise_name: exerciseName,
@@ -189,6 +223,7 @@ async function AdminGoalsContent({
             <Link
               href={buildPageUrl(current_page + 1, {
                 user_id: userId,
+                user_name: userName,
                 type,
                 status,
                 exercise_name: exerciseName,
@@ -215,8 +250,8 @@ export default function AdminGoalsPage(props: PageProps<"/admin/goals">) {
           All Members&apos; Goals
         </h1>
         <p className="mt-1 text-sm text-muted">
-          Inspect weight and personal record goals across every user account, filter by member, and
-          update or manage targets directly.
+          Inspect weight and personal record goals across every user account using live member
+          autocomplete. Other members&apos; goals and PRs are read-only for admins.
         </p>
       </div>
 

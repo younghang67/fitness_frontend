@@ -5,23 +5,44 @@ import type {
   GoalType,
   PaginatedResponse,
   User,
+  UserAutocompleteItem,
   UserGoal,
   UserProfile,
   UserRole,
+  UserStatus,
+  WeightTrainingSet,
+  WeightUnit,
 } from "@/types/api";
 import { ApiError, requestJson } from "./client";
 
 export interface ListUsersParams {
   role?: UserRole;
   search?: string;
+  status?: UserStatus;
   page?: number;
   per_page?: number;
+}
+
+export interface AutocompleteUsersParams {
+  search?: string;
+  role?: UserRole;
+  limit?: number;
 }
 
 export interface ListUserGoalsParams {
   type?: GoalType;
   status?: GoalStatus;
   exercise_name?: string;
+  page?: number;
+  per_page?: number;
+}
+
+export interface ListUserWeightTrainingSetsParams {
+  exercise_name?: string;
+  weight_unit?: WeightUnit;
+  min_reps?: number;
+  performed_from?: string;
+  performed_to?: string;
   page?: number;
   per_page?: number;
 }
@@ -50,10 +71,30 @@ export async function listUsers(
     query: {
       role: params?.role,
       search: params?.search,
+      status: params?.status,
       page: params?.page,
       per_page: params?.per_page,
     },
   });
+}
+
+export async function autocompleteUsers(
+  token: string,
+  params?: AutocompleteUsersParams
+): Promise<UserAutocompleteItem[]> {
+  const response = await requestJson<ApiResourceResponse<UserAutocompleteItem[]>>(
+    "/users/autocomplete",
+    {
+      method: "GET",
+      token,
+      query: {
+        search: params?.search,
+        role: params?.role,
+        limit: params?.limit,
+      },
+    }
+  );
+  return response.data;
 }
 
 export async function createUser(token: string, payload: CreateUserPayload): Promise<User> {
@@ -109,6 +150,29 @@ export async function listUserGoals(
   });
 }
 
+export async function listUserWeightTrainingSets(
+  token: string,
+  userId: number,
+  params?: ListUserWeightTrainingSetsParams
+): Promise<PaginatedResponse<WeightTrainingSet>> {
+  return requestJson<PaginatedResponse<WeightTrainingSet>>(
+    `/users/${userId}/weight-training-sets`,
+    {
+      method: "GET",
+      token,
+      query: {
+        exercise_name: params?.exercise_name,
+        weight_unit: params?.weight_unit,
+        min_reps: params?.min_reps,
+        performed_from: params?.performed_from,
+        performed_to: params?.performed_to,
+        page: params?.page,
+        per_page: params?.per_page,
+      },
+    }
+  );
+}
+
 export async function updateUser(
   token: string,
   userId: number,
@@ -118,6 +182,22 @@ export async function updateUser(
     method: "PATCH",
     token,
     body: payload,
+  });
+  return response.data;
+}
+
+export async function deactivateUser(token: string, userId: number): Promise<User> {
+  const response = await requestJson<ApiResourceResponse<User>>(`/users/${userId}/deactivate`, {
+    method: "PATCH",
+    token,
+  });
+  return response.data;
+}
+
+export async function activateUser(token: string, userId: number): Promise<User> {
+  const response = await requestJson<ApiResourceResponse<User>>(`/users/${userId}/activate`, {
+    method: "PATCH",
+    token,
   });
   return response.data;
 }

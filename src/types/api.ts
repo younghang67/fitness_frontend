@@ -1,5 +1,7 @@
 export type UserRole = "admin" | "member";
 
+export type UserStatus = "active" | "deactivated";
+
 export type Gender = "male" | "female" | "non_binary" | "prefer_not_to_say";
 
 export type ActivityLevel =
@@ -51,16 +53,50 @@ export interface UserSummary {
   email: string;
 }
 
+export interface UserAutocompleteItem {
+  id: number;
+  name: string;
+  email: string;
+  is_active: boolean;
+}
+
 export interface User {
   id: number;
   name: string;
   email: string;
   role: UserRole;
   roles?: UserRole[];
+  is_active?: boolean;
+  deactivated_at?: string | null;
   email_verified_at: string | null;
   profile?: UserProfile | null;
   goals?: UserGoal[];
   goals_count?: number;
+  weight_training_sets?: WeightTrainingSet[];
+  weight_training_sets_count?: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WeightTrainingSetMetrics {
+  volume: number;
+  estimated_one_rep_max: number | null;
+}
+
+export interface WeightTrainingSet {
+  id: number;
+  user_id: number;
+  user?: UserSummary;
+  exercise_name: string;
+  set_number: number;
+  reps: number;
+  weight: number;
+  weight_unit: WeightUnit;
+  rpe: number | null;
+  rest_seconds: number | null;
+  performed_at: string;
+  notes: string | null;
+  metrics: WeightTrainingSetMetrics;
   created_at: string;
   updated_at: string;
 }

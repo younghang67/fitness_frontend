@@ -29,7 +29,8 @@ async function LandingBanner({ searchParams }: Pick<PageProps<"/">, "searchParam
   return (
     <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
       <Alert tone="info" title="Account deleted">
-        Your account, fitness profile, goals, and active tokens have been permanently removed.
+        Your account, fitness profile, goals, weight training sets, and active tokens have been
+        permanently removed.
       </Alert>
     </div>
   );
@@ -50,9 +51,9 @@ const FEATURES = [
   },
   {
     icon: Dumbbell,
-    title: "Exercise Personal Records",
+    title: "Weight Training Log & Auto-PR Sync",
     description:
-      "Track strength, volume, speed, and endurance PRs across 7 measurement units: kg, lb, reps, seconds, minutes, meters, and kilometers.",
+      "Record individual sets with reps, load, RPE, and rest intervals—automatically computing set volume, Epley 1RM, and advancing matching active PR goals.",
   },
   {
     icon: ShieldCheck,
