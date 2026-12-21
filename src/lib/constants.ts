@@ -7,12 +7,18 @@ import type {
   GoalType,
   MeasurementUnit,
   UserRole,
+  UserStatus,
   WeightUnit,
 } from "@/types/api";
 
 export const USER_ROLE_OPTIONS: { value: UserRole; label: string }[] = [
   { value: "member", label: "Member" },
   { value: "admin", label: "Admin" },
+];
+
+export const USER_STATUS_OPTIONS: { value: UserStatus; label: string }[] = [
+  { value: "active", label: "Active" },
+  { value: "deactivated", label: "Deactivated" },
 ];
 
 export const GENDER_OPTIONS: { value: Gender; label: string }[] = [

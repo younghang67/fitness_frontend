@@ -20,7 +20,10 @@ export const getOptionalUser = cache(async (): Promise<User | null> => {
   try {
     return await fetchCurrentUser(token);
   } catch (error) {
-    if (error instanceof ApiError && (error.status === 401 || error.status === 503)) {
+    if (
+      error instanceof ApiError &&
+      (error.status === 401 || error.status === 403 || error.status === 503)
+    ) {
       return null;
     }
     throw error;
@@ -39,6 +42,9 @@ export const requireAuth = cache(async (): Promise<AuthenticatedContext> => {
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       redirect("/api/auth/session-expired");
+    }
+    if (error instanceof ApiError && error.status === 403) {
+      redirect("/api/auth/session-expired?reason=deactivated");
     }
     throw error;
   }

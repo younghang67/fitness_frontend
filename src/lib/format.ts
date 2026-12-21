@@ -7,6 +7,8 @@ import type {
   GoalType,
   MeasurementUnit,
   UserRole,
+  WeightTrainingSetMetrics,
+  WeightUnit,
 } from "../types/api";
 
 export type BadgeTone = "emerald" | "amber" | "sky" | "rose" | "slate";
@@ -102,6 +104,16 @@ export function getUserRoleMeta(role: UserRole | undefined): { label: string; to
   return { label: "Member", tone: "slate" };
 }
 
+export function getUserStatusMeta(isActive: boolean | undefined): {
+  label: string;
+  tone: BadgeTone;
+} {
+  if (isActive === false) {
+    return { label: "Deactivated", tone: "rose" };
+  }
+  return { label: "Active", tone: "emerald" };
+}
+
 export function getBmiCategoryMeta(category: BmiCategory): { label: string; tone: BadgeTone } {
   switch (category) {
     case "underweight":
@@ -126,6 +138,106 @@ export function getGoalStatusMeta(status: GoalStatus): { label: string; tone: Ba
     case "abandoned":
       return { label: "Abandoned", tone: "slate" };
   }
+}
+
+export function formatDateTime(dateString: string | null | undefined): string {
+  if (!dateString) {
+    return "—";
+  }
+
+  const parsed = new Date(dateString);
+  if (Number.isNaN(parsed.getTime())) {
+    return dateString;
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "UTC",
+  }).format(parsed);
+}
+
+export function toDateTimeLocalValue(dateString: string | null | undefined): string {
+  if (!dateString) {
+    return "";
+  }
+
+  const parsed = new Date(dateString);
+  if (Number.isNaN(parsed.getTime())) {
+    return "";
+  }
+
+  const year = parsed.getUTCFullYear();
+  const month = String(parsed.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(parsed.getUTCDate()).padStart(2, "0");
+  const hours = String(parsed.getUTCHours()).padStart(2, "0");
+  const minutes = String(parsed.getUTCMinutes()).padStart(2, "0");
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
+export function formatWeightLoad(weight: number, unit: WeightUnit): string {
+  if (weight === 0) {
+    return "Bodyweight";
+  }
+  return `${formatNumber(weight)} ${unit}`;
+}
+
+export function formatRestDuration(seconds: number | null | undefined): string {
+  if (seconds === null || seconds === undefined) {
+    return "—";
+  }
+  if (seconds < 60) {
+    return `${seconds}s`;
+  }
+  const minutes = Math.floor(seconds / 60);
+  const remaining = seconds % 60;
+  return remaining === 0 ? `${minutes}m` : `${minutes}m ${remaining}s`;
+}
+
+export function getRpeMeta(rpe: number | null | undefined): {
+  label: string;
+  tone: BadgeTone;
+} | null {
+  if (rpe === null || rpe === undefined) {
+    return null;
+  }
+  const formatted = `RPE ${formatNumber(rpe, 1)}`;
+  if (rpe >= 9) {
+    return { label: formatted, tone: "rose" };
+  }
+  if (rpe >= 7.5) {
+    return { label: formatted, tone: "amber" };
+  }
+  if (rpe >= 5) {
+    return { label: formatted, tone: "sky" };
+  }
+  return { label: formatted, tone: "emerald" };
+}
+
+export function computeTrainingSetPreviewMetrics(
+  weight: number,
+  reps: number
+): WeightTrainingSetMetrics {
+  const safeWeight = Number.isFinite(weight) && weight >= 0 ? weight : 0;
+  const safeReps = Number.isFinite(reps) && reps >= 1 ? Math.floor(reps) : 0;
+
+  if (safeReps <= 0) {
+    return { volume: 0, estimated_one_rep_max: null };
+  }
+
+  const volume = Math.round(safeWeight * safeReps * 100) / 100;
+  if (safeWeight === 0) {
+    return { volume: 0, estimated_one_rep_max: null };
+  }
+
+  const rawOneRm = safeReps === 1 ? safeWeight : safeWeight * (1 + safeReps / 30);
+  const estimated_one_rep_max = Math.round(rawOneRm * 100) / 100;
+
+  return { volume, estimated_one_rep_max };
 }
 
 /**

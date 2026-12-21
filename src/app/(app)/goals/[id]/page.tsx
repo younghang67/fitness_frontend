@@ -2,11 +2,13 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, CheckCircle2, Dumbbell, Scale, Shield } from "lucide-react";
+import { ArrowLeft, Calendar, CheckCircle2, Dumbbell, Plus, Scale, Shield } from "lucide-react";
 import { GoalDetailActions } from "@/components/goals/goal-detail-actions";
 import { GoalForm } from "@/components/goals/goal-form";
+import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { buttonClasses } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { PageCardsSkeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
@@ -144,34 +146,89 @@ async function GoalDetailContent({ params }: Pick<PageProps<"/goals/[id]">, "par
             </div>
           </dl>
 
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-              Target date: {formatDate(goal.target_date)}
-            </span>
-            {goal.achieved_at && (
-              <span className="inline-flex items-center gap-1.5 font-medium text-accent">
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Achieved on {formatDate(goal.achieved_at)}
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-xs text-muted">
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                Target date: {formatDate(goal.target_date)}
               </span>
-            )}
-            <span>Created {formatDate(goal.created_at)}</span>
+              {goal.achieved_at && (
+                <span className="inline-flex items-center gap-1.5 font-medium text-accent">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Achieved on {formatDate(goal.achieved_at)}
+                </span>
+              )}
+              <span>Created {formatDate(goal.created_at)}</span>
+            </div>
+
+            {!isViewingAnotherMembersGoal &&
+              goal.type === "personal_record" &&
+              goal.exercise_name && (
+                <Link
+                  href={`/training/new?exercise=${encodeURIComponent(goal.exercise_name)}`}
+                  className={buttonClasses({ variant: "outline", size: "sm" })}
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Log {goal.exercise_name} set
+                </Link>
+              )}
           </div>
         </CardContent>
       </Card>
 
-      {/* Edit Form + Quick Log / Delete */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <GoalForm
-            goal={goal}
-            profileWeightKg={isViewingAnotherMembersGoal ? null : (user.profile?.weight_kg ?? null)}
-          />
+      {/* Edit Form + Quick Log / Delete (Owner only) or Read-Only Inspection */}
+      {isViewingAnotherMembersGoal ? (
+        <div className="space-y-6">
+          <Alert tone="info" title="Read-only admin view">
+            Admins can inspect any member&apos;s goals and personal records, but only the goal owner
+            can edit, log progress, or delete them.
+          </Alert>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Goal Metadata &amp; Notes</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <dt className="text-xs text-muted">Goal ID</dt>
+                  <dd className="mt-1 font-mono font-semibold text-foreground">#{goal.id}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted">Direction</dt>
+                  <dd className="mt-1 font-medium text-foreground capitalize">{goal.direction}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted">Measurement Unit</dt>
+                  <dd className="mt-1 font-mono font-medium text-foreground">{goal.unit}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted">Last Updated</dt>
+                  <dd className="mt-1 font-medium text-foreground">
+                    {formatDate(goal.updated_at)}
+                  </dd>
+                </div>
+              </dl>
+
+              {goal.notes && (
+                <div className="rounded-xl border border-border bg-surface-muted/40 p-3.5 text-sm text-foreground">
+                  <p className="text-xs font-semibold text-muted uppercase">Notes</p>
+                  <p className="mt-1 whitespace-pre-wrap">{goal.notes}</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
-        <div>
-          <GoalDetailActions goal={goal} />
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <GoalForm goal={goal} profileWeightKg={user.profile?.weight_kg ?? null} />
+          </div>
+          <div>
+            <GoalDetailActions goal={goal} />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

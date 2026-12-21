@@ -2,72 +2,123 @@
 
 import { useRouter } from "next/navigation";
 import { RotateCcw, Search } from "lucide-react";
+import { UserAutocompleteInput } from "@/components/admin/user-autocomplete-input";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/form-fields";
 import { GOAL_STATUS_OPTIONS, GOAL_TYPE_OPTIONS } from "@/lib/constants";
-import type { UserSummary } from "@/types/api";
+import type { UserAutocompleteItem } from "@/types/api";
 
 export function AdminGoalFilters({
   basePath = "/admin/goals",
-  users,
+  enableUserAutocomplete = false,
   userId,
+  userName,
+  selectedUserLabel,
   type,
   status,
   exerciseName,
 }: {
   basePath?: string;
-  users?: UserSummary[];
+  enableUserAutocomplete?: boolean;
   userId?: number;
+  userName?: string;
+  selectedUserLabel?: string;
   type?: string;
   status?: string;
   exerciseName?: string;
 }) {
   const router = useRouter();
-  const showUserSelect = Array.isArray(users);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
+  const navigateWith = (next: {
+    userId?: number;
+    userName?: string;
+    type?: string;
+    status?: string;
+    exerciseName?: string;
+  }) => {
     const params = new URLSearchParams();
-
-    const nextUserId = String(formData.get("user_id") ?? "").trim();
-    const nextType = String(formData.get("type") ?? "").trim();
-    const nextStatus = String(formData.get("status") ?? "").trim();
-    const nextExercise = String(formData.get("exercise_name") ?? "").trim();
-
-    if (showUserSelect && nextUserId) params.set("user_id", nextUserId);
-    if (nextType) params.set("type", nextType);
-    if (nextStatus) params.set("status", nextStatus);
-    if (nextExercise) params.set("exercise_name", nextExercise);
+    if (enableUserAutocomplete) {
+      if (next.userId) {
+        params.set("user_id", String(next.userId));
+      } else if (next.userName?.trim()) {
+        params.set("user_name", next.userName.trim());
+      }
+    }
+    if (next.type) params.set("type", next.type);
+    if (next.status) params.set("status", next.status);
+    if (next.exerciseName?.trim()) params.set("exercise_name", next.exerciseName.trim());
 
     const query = params.toString();
     router.push(query ? `${basePath}?${query}` : basePath);
   };
 
-  const hasFilters = Boolean((showUserSelect && userId) || type || status || exerciseName);
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+
+    const rawUserId = String(formData.get("user_id") ?? "").trim();
+    const parsedUserId = rawUserId ? Number.parseInt(rawUserId, 10) : NaN;
+    const nextUserId = Number.isFinite(parsedUserId) && parsedUserId > 0 ? parsedUserId : undefined;
+    const nextUserName = String(formData.get("user_name") ?? "").trim();
+    const nextType = String(formData.get("type") ?? "").trim();
+    const nextStatus = String(formData.get("status") ?? "").trim();
+    const nextExercise = String(formData.get("exercise_name") ?? "").trim();
+
+    navigateWith({
+      userId: nextUserId,
+      userName: nextUserId ? undefined : nextUserName,
+      type: nextType,
+      status: nextStatus,
+      exerciseName: nextExercise,
+    });
+  };
+
+  const handleSelectUser = (user: UserAutocompleteItem) => {
+    navigateWith({
+      userId: user.id,
+      type,
+      status,
+      exerciseName,
+    });
+  };
+
+  const handleClearUser = () => {
+    navigateWith({
+      userId: undefined,
+      userName: undefined,
+      type,
+      status,
+      exerciseName,
+    });
+  };
+
+  const hasFilters = Boolean(
+    (enableUserAutocomplete && (userId || userName)) || type || status || exerciseName
+  );
 
   return (
     <form
       onSubmit={handleSubmit}
       className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-12"
     >
-      {showUserSelect && (
+      {enableUserAutocomplete && (
         <div className="sm:col-span-3">
-          <label htmlFor="admin-goal-user" className="sr-only">
-            Filter by member
+          <label htmlFor="admin-goal-user-autocomplete" className="sr-only">
+            Filter by member name
           </label>
-          <Select id="admin-goal-user" name="user_id" defaultValue={userId ? String(userId) : ""}>
-            <option value="">All users</option>
-            {users.map((member) => (
-              <option key={member.id} value={member.id}>
-                {member.name} (#{member.id})
-              </option>
-            ))}
-          </Select>
+          <UserAutocompleteInput
+            key={`${userId ?? ""}-${selectedUserLabel ?? userName ?? ""}`}
+            id="admin-goal-user-autocomplete"
+            initialUserId={userId}
+            initialValue={selectedUserLabel ?? userName ?? ""}
+            placeholder="Search member name..."
+            onSelectUser={handleSelectUser}
+            onClear={handleClearUser}
+          />
         </div>
       )}
 
-      <div className={showUserSelect ? "sm:col-span-2" : "sm:col-span-3"}>
+      <div className={enableUserAutocomplete ? "sm:col-span-2" : "sm:col-span-3"}>
         <label htmlFor="admin-goal-type" className="sr-only">
           Goal type
         </label>
@@ -81,7 +132,7 @@ export function AdminGoalFilters({
         </Select>
       </div>
 
-      <div className={showUserSelect ? "sm:col-span-2" : "sm:col-span-3"}>
+      <div className={enableUserAutocomplete ? "sm:col-span-2" : "sm:col-span-3"}>
         <label htmlFor="admin-goal-status" className="sr-only">
           Goal status
         </label>
@@ -95,7 +146,7 @@ export function AdminGoalFilters({
         </Select>
       </div>
 
-      <div className={showUserSelect ? "sm:col-span-3" : "sm:col-span-4"}>
+      <div className={enableUserAutocomplete ? "sm:col-span-3" : "sm:col-span-4"}>
         <label htmlFor="admin-goal-exercise" className="sr-only">
           Search by exercise name
         </label>

@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  Dumbbell,
   Flame,
   Gauge,
   Mail,
@@ -17,45 +18,58 @@ import {
 } from "lucide-react";
 import { AdminForbiddenCard } from "@/components/admin/admin-forbidden-card";
 import { AdminGoalFilters } from "@/components/admin/admin-goal-filters";
+import { AdminUserDetailActions } from "@/components/admin/admin-user-detail-actions";
 import { GoalCard } from "@/components/goals/goal-card";
+import { TrainingSetCard } from "@/components/training/training-set-card";
+import { TrainingSetFilters } from "@/components/training/training-set-filters";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageCardsSkeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
-import { getUser, getUserProfile, listUserGoals } from "@/lib/api/users";
+import {
+  getUser,
+  getUserProfile,
+  listUserGoals,
+  listUserWeightTrainingSets,
+} from "@/lib/api/users";
 import { requireAuth } from "@/lib/dal";
 import {
   formatActivityLevel,
   formatDate,
+  formatDateTime,
   formatExperienceLevel,
   formatGender,
   formatNumber,
   getBmiCategoryMeta,
   getUserRoleMeta,
+  getUserStatusMeta,
 } from "@/lib/format";
-import type { GoalStatus, GoalType } from "@/types/api";
+import type { GoalStatus, GoalType, WeightUnit } from "@/types/api";
 
 export const metadata: Metadata = {
   title: "Member Details — Admin",
-  description: "Inspect a member's account details, fitness profile, computed metrics, and goals.",
+  description:
+    "Inspect a member's account details, fitness profile, computed metrics, goals, and weight training sets.",
 };
 
 const VALID_TYPES: GoalType[] = ["weight", "personal_record"];
 const VALID_STATUSES: GoalStatus[] = ["active", "achieved", "paused", "abandoned"];
+const VALID_WEIGHT_UNITS: WeightUnit[] = ["kg", "lb"];
 
-function buildGoalsPageUrl(
+function buildMemberDetailUrl(
   userId: number,
-  page: number,
-  filters: { type?: string; status?: string; exercise_name?: string }
+  paramsObj: Record<string, string | number | undefined>,
+  hash: "#goals" | "#training-sets"
 ): string {
   const params = new URLSearchParams();
-  if (filters.type) params.set("type", filters.type);
-  if (filters.status) params.set("status", filters.status);
-  if (filters.exercise_name) params.set("exercise_name", filters.exercise_name);
-  if (page > 1) params.set("page", String(page));
+  for (const [key, value] of Object.entries(paramsObj)) {
+    if (value !== undefined && value !== "" && !(key.endsWith("page") && Number(value) <= 1)) {
+      params.set(key, String(value));
+    }
+  }
   const query = params.toString();
-  return query ? `/admin/users/${userId}?${query}#goals` : `/admin/users/${userId}#goals`;
+  return query ? `/admin/users/${userId}?${query}${hash}` : `/admin/users/${userId}${hash}`;
 }
 
 async function AdminUserDetailContent({
@@ -94,12 +108,40 @@ async function AdminUserDetailContent({
     ? (rawStatus as GoalStatus)
     : undefined;
 
+  const setExerciseName =
+    typeof resolvedSearch.set_exercise_name === "string"
+      ? resolvedSearch.set_exercise_name.trim()
+      : undefined;
+  const rawSetWeightUnit =
+    typeof resolvedSearch.set_weight_unit === "string" ? resolvedSearch.set_weight_unit : undefined;
+  const setWeightUnit = VALID_WEIGHT_UNITS.includes(rawSetWeightUnit as WeightUnit)
+    ? (rawSetWeightUnit as WeightUnit)
+    : undefined;
+  const rawSetMinReps =
+    typeof resolvedSearch.set_min_reps === "string"
+      ? Number.parseInt(resolvedSearch.set_min_reps, 10)
+      : NaN;
+  const setMinReps =
+    Number.isFinite(rawSetMinReps) && rawSetMinReps > 0 ? rawSetMinReps : undefined;
+  const setPerformedFrom =
+    typeof resolvedSearch.set_performed_from === "string"
+      ? resolvedSearch.set_performed_from.trim() || undefined
+      : undefined;
+  const setPerformedTo =
+    typeof resolvedSearch.set_performed_to === "string"
+      ? resolvedSearch.set_performed_to.trim() || undefined
+      : undefined;
+  const rawSetPage =
+    typeof resolvedSearch.set_page === "string" ? Number.parseInt(resolvedSearch.set_page, 10) : 1;
+  const setPage = Number.isFinite(rawSetPage) && rawSetPage > 0 ? rawSetPage : 1;
+
   let targetUser;
   let profile;
   let goalsResponse;
+  let setsResponse;
 
   try {
-    [targetUser, profile, goalsResponse] = await Promise.all([
+    [targetUser, profile, goalsResponse, setsResponse] = await Promise.all([
       getUser(token, targetUserId),
       getUserProfile(token, targetUserId),
       listUserGoals(token, targetUserId, {
@@ -107,6 +149,15 @@ async function AdminUserDetailContent({
         status,
         exercise_name: exerciseName || undefined,
         page,
+        per_page: 10,
+      }),
+      listUserWeightTrainingSets(token, targetUserId, {
+        exercise_name: setExerciseName || undefined,
+        weight_unit: setWeightUnit,
+        min_reps: setMinReps,
+        performed_from: setPerformedFrom,
+        performed_to: setPerformedTo,
+        page: setPage,
         per_page: 10,
       }),
     ]);
@@ -123,10 +174,32 @@ async function AdminUserDetailContent({
   }
 
   const roleMeta = getUserRoleMeta(targetUser.role);
+  const isTargetActive = targetUser.is_active !== false;
+  const userStatusMeta = getUserStatusMeta(isTargetActive);
+  const isViewingAnotherMember = targetUser.id !== currentUser.id;
   const bmiMeta = profile ? getBmiCategoryMeta(profile.metrics.bmi_category) : null;
   const goals = goalsResponse.data;
   const { current_page, last_page, total } = goalsResponse.meta;
   const totalGoalsCount = targetUser.goals_count ?? total;
+  const trainingSets = setsResponse.data;
+  const setsMeta = setsResponse.meta;
+  const hasSetFilters = Boolean(
+    setExerciseName || setWeightUnit || setMinReps || setPerformedFrom || setPerformedTo
+  );
+  const preservedGoalParams = {
+    type,
+    status,
+    exercise_name: exerciseName || undefined,
+    page: page > 1 ? String(page) : undefined,
+  };
+  const preservedSetParams = {
+    set_exercise_name: setExerciseName || undefined,
+    set_weight_unit: setWeightUnit,
+    set_min_reps: setMinReps ? String(setMinReps) : undefined,
+    set_performed_from: setPerformedFrom,
+    set_performed_to: setPerformedTo,
+    set_page: setPage > 1 ? String(setPage) : undefined,
+  };
   const initials = targetUser.name
     .split(" ")
     .filter(Boolean)
@@ -150,25 +223,46 @@ async function AdminUserDetailContent({
                     {targetUser.name}
                   </h1>
                   <Badge tone={roleMeta.tone}>{roleMeta.label}</Badge>
+                  <Badge tone={userStatusMeta.tone}>{userStatusMeta.label}</Badge>
                   {targetUser.id === currentUser.id && <Badge tone="emerald">You</Badge>}
                 </div>
                 <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-muted">
                   <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{targetUser.email}</span>
                 </p>
+                {!isTargetActive && targetUser.deactivated_at && (
+                  <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+                    Deactivated on {formatDateTime(targetUser.deactivated_at)} UTC
+                  </p>
+                )}
               </div>
             </div>
 
-            <Link
-              href={`/admin/goals?user_id=${targetUser.id}`}
-              className={buttonClasses({ variant: "outline", size: "sm" })}
-            >
-              Open in All Goals
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={`/admin/goals?user_id=${targetUser.id}`}
+                className={buttonClasses({ variant: "outline", size: "sm" })}
+              >
+                Open in All Goals
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href={`/admin/training?user_id=${targetUser.id}`}
+                className={buttonClasses({ variant: "outline", size: "sm" })}
+              >
+                Open in All Sets
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
-          <dl className="mt-6 grid gap-3 border-t border-border pt-5 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          {isViewingAnotherMember && (
+            <div className="mt-5 border-t border-border pt-4">
+              <AdminUserDetailActions user={targetUser} />
+            </div>
+          )}
+
+          <dl className="mt-6 grid gap-3 border-t border-border pt-5 text-sm sm:grid-cols-2 lg:grid-cols-5">
             <div className="rounded-xl bg-surface-muted px-4 py-3">
               <dt className="text-xs text-muted">Account ID</dt>
               <dd className="mt-1 font-mono font-semibold text-foreground">#{targetUser.id}</dd>
@@ -177,6 +271,12 @@ async function AdminUserDetailContent({
               <dt className="text-xs text-muted">Total Goals</dt>
               <dd className="mt-1 font-mono font-semibold text-foreground tabular-nums">
                 {totalGoalsCount}
+              </dd>
+            </div>
+            <div className="rounded-xl bg-surface-muted px-4 py-3">
+              <dt className="text-xs text-muted">Training Sets</dt>
+              <dd className="mt-1 font-mono font-semibold text-foreground tabular-nums">
+                {setsMeta.total}
               </dd>
             </div>
             <div className="rounded-xl bg-surface-muted px-4 py-3">
@@ -381,7 +481,7 @@ async function AdminUserDetailContent({
         ) : (
           <div className="grid gap-5 md:grid-cols-2">
             {goals.map((goal) => (
-              <GoalCard key={goal.id} goal={goal} />
+              <GoalCard key={goal.id} goal={goal} readOnly={goal.user_id !== currentUser.id} />
             ))}
           </div>
         )}
@@ -390,11 +490,17 @@ async function AdminUserDetailContent({
           <div className="flex items-center justify-between pt-2">
             {current_page > 1 ? (
               <Link
-                href={buildGoalsPageUrl(targetUser.id, current_page - 1, {
-                  type,
-                  status,
-                  exercise_name: exerciseName,
-                })}
+                href={buildMemberDetailUrl(
+                  targetUser.id,
+                  {
+                    ...preservedSetParams,
+                    type,
+                    status,
+                    exercise_name: exerciseName,
+                    page: current_page - 1,
+                  },
+                  "#goals"
+                )}
                 className={buttonClasses({ variant: "outline", size: "sm" })}
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -410,11 +516,145 @@ async function AdminUserDetailContent({
 
             {current_page < last_page ? (
               <Link
-                href={buildGoalsPageUrl(targetUser.id, current_page + 1, {
-                  type,
-                  status,
-                  exercise_name: exerciseName,
-                })}
+                href={buildMemberDetailUrl(
+                  targetUser.id,
+                  {
+                    ...preservedSetParams,
+                    type,
+                    status,
+                    exercise_name: exerciseName,
+                    page: current_page + 1,
+                  },
+                  "#goals"
+                )}
+                className={buttonClasses({ variant: "outline", size: "sm" })}
+              >
+                Next
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            ) : (
+              <span />
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Member Weight Training Sets Section */}
+      <section id="training-sets" className="scroll-mt-6 space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold tracking-tight text-foreground">
+              Member Weight Training Sets
+            </h2>
+            <p className="text-xs text-muted">
+              Showing <strong className="text-foreground">{trainingSets.length}</strong> of{" "}
+              <strong className="text-foreground">{setsMeta.total}</strong> matching set
+              {setsMeta.total === 1 ? "" : "s"} from{" "}
+              <code className="font-mono">/api/v1/users/{targetUser.id}/weight-training-sets</code>.
+            </p>
+          </div>
+          {setsMeta.last_page > 1 && (
+            <span className="text-xs text-muted">
+              Page {setsMeta.current_page} of {setsMeta.last_page}
+            </span>
+          )}
+        </div>
+
+        <TrainingSetFilters
+          basePath={`/admin/users/${targetUser.id}`}
+          paramPrefix="set_"
+          hash="#training-sets"
+          exerciseName={setExerciseName}
+          weightUnit={setWeightUnit}
+          minReps={setMinReps}
+          performedFrom={setPerformedFrom}
+          performedTo={setPerformedTo}
+          preserveParams={preservedGoalParams}
+        />
+
+        {trainingSets.length === 0 ? (
+          <Card>
+            <CardContent className="py-12 text-center">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-surface-muted text-muted">
+                <Dumbbell className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <p className="mt-3 text-sm font-semibold text-foreground">
+                No matching training sets
+              </p>
+              <p className="mt-1 text-xs text-muted">
+                {hasSetFilters
+                  ? "Try clearing your filters to see all of this member's weight training sets."
+                  : `${targetUser.name} has not recorded any weight training sets yet.`}
+              </p>
+              {hasSetFilters && (
+                <div className="mt-4 flex justify-center">
+                  <Link
+                    href={buildMemberDetailUrl(
+                      targetUser.id,
+                      preservedGoalParams,
+                      "#training-sets"
+                    )}
+                    className={buttonClasses({ variant: "outline", size: "sm" })}
+                  >
+                    Clear set filters
+                  </Link>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2">
+            {trainingSets.map((set) => (
+              <TrainingSetCard key={set.id} set={set} readOnly={set.user_id !== currentUser.id} />
+            ))}
+          </div>
+        )}
+
+        {setsMeta.last_page > 1 && (
+          <div className="flex items-center justify-between pt-2">
+            {setsMeta.current_page > 1 ? (
+              <Link
+                href={buildMemberDetailUrl(
+                  targetUser.id,
+                  {
+                    ...preservedGoalParams,
+                    set_exercise_name: setExerciseName,
+                    set_weight_unit: setWeightUnit,
+                    set_min_reps: setMinReps,
+                    set_performed_from: setPerformedFrom,
+                    set_performed_to: setPerformedTo,
+                    set_page: setsMeta.current_page - 1,
+                  },
+                  "#training-sets"
+                )}
+                className={buttonClasses({ variant: "outline", size: "sm" })}
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                Previous
+              </Link>
+            ) : (
+              <span />
+            )}
+
+            <span className="text-xs font-medium text-muted">
+              Page {setsMeta.current_page} / {setsMeta.last_page}
+            </span>
+
+            {setsMeta.current_page < setsMeta.last_page ? (
+              <Link
+                href={buildMemberDetailUrl(
+                  targetUser.id,
+                  {
+                    ...preservedGoalParams,
+                    set_exercise_name: setExerciseName,
+                    set_weight_unit: setWeightUnit,
+                    set_min_reps: setMinReps,
+                    set_performed_from: setPerformedFrom,
+                    set_performed_to: setPerformedTo,
+                    set_page: setsMeta.current_page + 1,
+                  },
+                  "#training-sets"
+                )}
                 className={buttonClasses({ variant: "outline", size: "sm" })}
               >
                 Next

@@ -5,6 +5,7 @@ import {
   Activity,
   ArrowRight,
   Award,
+  Dumbbell,
   Flame,
   Gauge,
   Plus,
@@ -19,14 +20,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { PageCardsSkeleton } from "@/components/ui/skeleton";
 import { listGoals } from "@/lib/api/goals";
+import { listWeightTrainingSets } from "@/lib/api/weight-training-sets";
 import { requireAuth } from "@/lib/dal";
 import {
   formatDate,
+  formatDateTime,
   formatGoalType,
   formatGoalValue,
   formatNumber,
+  formatWeightLoad,
   getBmiCategoryMeta,
   getGoalStatusMeta,
+  getRpeMeta,
 } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -36,11 +41,19 @@ export const metadata: Metadata = {
 
 async function DashboardContent() {
   const { token, user } = await requireAuth();
-  const goalsResponse = await listGoals(token, {
-    user_id: user.role === "admin" ? user.id : undefined,
-    per_page: 50,
-  });
+  const scopedUserId = user.role === "admin" ? user.id : undefined;
+  const [goalsResponse, setsResponse] = await Promise.all([
+    listGoals(token, {
+      user_id: scopedUserId,
+      per_page: 50,
+    }),
+    listWeightTrainingSets(token, {
+      user_id: scopedUserId,
+      per_page: 5,
+    }),
+  ]);
   const goals = goalsResponse.data;
+  const recentSets = setsResponse.data;
 
   const activeGoals = goals.filter((goal) => goal.status === "active");
   const achievedGoals = goals.filter((goal) => goal.status === "achieved");
@@ -64,7 +77,11 @@ async function DashboardContent() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
-          <Link href="/goals/new" className={buttonClasses({ variant: "primary", size: "sm" })}>
+          <Link href="/training/new" className={buttonClasses({ variant: "primary", size: "sm" })}>
+            <Dumbbell className="h-4 w-4" aria-hidden="true" />
+            Log set
+          </Link>
+          <Link href="/goals/new" className={buttonClasses({ variant: "secondary", size: "sm" })}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             New goal
           </Link>
@@ -171,85 +188,168 @@ async function DashboardContent() {
 
       {/* Main Content Grid */}
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Recent Goals */}
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between gap-4">
-            <div>
-              <CardTitle>Your Goals</CardTitle>
-              <CardDescription>
-                {goalsResponse.meta.total} total · {activeGoals.length} active ·{" "}
-                {achievedGoals.length} achieved
-              </CardDescription>
-            </div>
-            <Link href="/goals" className={buttonClasses({ variant: "outline", size: "sm" })}>
-              View all
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </CardHeader>
-          <CardContent>
-            {featuredGoals.length === 0 ? (
-              <div className="py-10 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-muted text-muted">
-                  <Target className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <p className="mt-3 text-sm font-semibold text-foreground">No goals yet</p>
-                <p className="mt-1 text-sm text-muted">
-                  Create a body weight target or exercise personal record to start tracking.
-                </p>
-                <Link
-                  href="/goals/new"
-                  className={buttonClasses({ variant: "primary", size: "sm", className: "mt-4" })}
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  Create first goal
-                </Link>
+        {/* Left 2 Columns: Recent Goals + Recent Training Sets */}
+        <div className="space-y-6 lg:col-span-2">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-4">
+              <div>
+                <CardTitle>Your Goals</CardTitle>
+                <CardDescription>
+                  {goalsResponse.meta.total} total · {activeGoals.length} active ·{" "}
+                  {achievedGoals.length} achieved
+                </CardDescription>
               </div>
-            ) : (
-              <div className="divide-y divide-border">
-                {featuredGoals.map((goal) => {
-                  const statusMeta = getGoalStatusMeta(goal.status);
-                  return (
-                    <div key={goal.id} className="py-4 first:pt-0 last:pb-0">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
+              <Link href="/goals" className={buttonClasses({ variant: "outline", size: "sm" })}>
+                View all
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </CardHeader>
+            <CardContent>
+              {featuredGoals.length === 0 ? (
+                <div className="py-10 text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-muted text-muted">
+                    <Target className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <p className="mt-3 text-sm font-semibold text-foreground">No goals yet</p>
+                  <p className="mt-1 text-sm text-muted">
+                    Create a body weight target or exercise personal record to start tracking.
+                  </p>
+                  <Link
+                    href="/goals/new"
+                    className={buttonClasses({ variant: "primary", size: "sm", className: "mt-4" })}
+                  >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    Create first goal
+                  </Link>
+                </div>
+              ) : (
+                <div className="divide-y divide-border">
+                  {featuredGoals.map((goal) => {
+                    const statusMeta = getGoalStatusMeta(goal.status);
+                    return (
+                      <div key={goal.id} className="py-4 first:pt-0 last:pb-0">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <Link
+                              href={`/goals/${goal.id}`}
+                              className="text-sm font-semibold text-foreground transition-colors hover:text-accent"
+                            >
+                              {goal.title}
+                            </Link>
+                            <p className="mt-0.5 text-xs text-muted">
+                              {formatGoalType(goal.type)}
+                              {goal.exercise_name ? ` · ${goal.exercise_name}` : ""}
+                              {goal.target_date ? ` · Due ${formatDate(goal.target_date)}` : ""}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs font-semibold text-foreground tabular-nums">
+                              {formatNumber(goal.progress.progress_percentage, 0)}%
+                            </span>
+                            <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
+                          </div>
+                        </div>
+                        <ProgressBar
+                          percentage={goal.progress.progress_percentage}
+                          achieved={goal.progress.is_achieved}
+                          className="mt-2.5"
+                        />
+                        <div className="mt-2 flex flex-wrap justify-between gap-2 font-mono text-xs text-muted tabular-nums">
+                          <span>Current: {formatGoalValue(goal.current_value, goal.unit)}</span>
+                          <span>Target: {formatGoalValue(goal.target_value, goal.unit)}</span>
+                          <span>
+                            Remaining: {formatGoalValue(goal.progress.remaining_value, goal.unit)}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Recent Weight Training Sets */}
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-4">
+              <div>
+                <CardTitle>Recent Training Sets</CardTitle>
+                <CardDescription>
+                  {setsResponse.meta.total} recorded set{setsResponse.meta.total === 1 ? "" : "s"}{" "}
+                  with computed volume &amp; Epley 1RM
+                </CardDescription>
+              </div>
+              <Link href="/training" className={buttonClasses({ variant: "outline", size: "sm" })}>
+                View log
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </CardHeader>
+            <CardContent>
+              {recentSets.length === 0 ? (
+                <div className="py-10 text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-muted text-muted">
+                    <Dumbbell className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <p className="mt-3 text-sm font-semibold text-foreground">No training sets yet</p>
+                  <p className="mt-1 text-sm text-muted">
+                    Log a weight training set to compute volume, estimated 1RM, and auto-advance
+                    matching PR goals.
+                  </p>
+                  <Link
+                    href="/training/new"
+                    className={buttonClasses({ variant: "primary", size: "sm", className: "mt-4" })}
+                  >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    Log first set
+                  </Link>
+                </div>
+              ) : (
+                <div className="divide-y divide-border">
+                  {recentSets.map((set) => {
+                    const rpeMeta = getRpeMeta(set.rpe);
+                    return (
+                      <div
+                        key={set.id}
+                        className="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
+                      >
                         <div>
-                          <Link
-                            href={`/goals/${goal.id}`}
-                            className="text-sm font-semibold text-foreground transition-colors hover:text-accent"
-                          >
-                            {goal.title}
-                          </Link>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Link
+                              href={`/training/${set.id}`}
+                              className="text-sm font-semibold text-foreground transition-colors hover:text-accent"
+                            >
+                              {set.exercise_name}
+                            </Link>
+                            <Badge tone="slate">Set #{set.set_number}</Badge>
+                            {rpeMeta && <Badge tone={rpeMeta.tone}>{rpeMeta.label}</Badge>}
+                          </div>
                           <p className="mt-0.5 text-xs text-muted">
-                            {formatGoalType(goal.type)}
-                            {goal.exercise_name ? ` · ${goal.exercise_name}` : ""}
-                            {goal.target_date ? ` · Due ${formatDate(goal.target_date)}` : ""}
+                            {formatDateTime(set.performed_at)} UTC
                           </p>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-semibold text-foreground tabular-nums">
-                            {formatNumber(goal.progress.progress_percentage, 0)}%
-                          </span>
-                          <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
+
+                        <div className="text-right font-mono text-xs tabular-nums">
+                          <p className="font-semibold text-foreground">
+                            {formatWeightLoad(set.weight, set.weight_unit)} &times; {set.reps} reps
+                          </p>
+                          <p className="text-muted">
+                            Vol{" "}
+                            <span className="font-semibold text-accent">
+                              {formatNumber(set.metrics.volume)} {set.weight_unit}
+                            </span>
+                            {set.metrics.estimated_one_rep_max !== null
+                              ? ` · 1RM ${formatNumber(set.metrics.estimated_one_rep_max)} ${set.weight_unit}`
+                              : ""}
+                          </p>
                         </div>
                       </div>
-                      <ProgressBar
-                        percentage={goal.progress.progress_percentage}
-                        achieved={goal.progress.is_achieved}
-                        className="mt-2.5"
-                      />
-                      <div className="mt-2 flex flex-wrap justify-between gap-2 font-mono text-xs text-muted tabular-nums">
-                        <span>Current: {formatGoalValue(goal.current_value, goal.unit)}</span>
-                        <span>Target: {formatGoalValue(goal.target_value, goal.unit)}</span>
-                        <span>
-                          Remaining: {formatGoalValue(goal.progress.remaining_value, goal.unit)}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
 
         {/* Right Column: Quick Weight + Goal Summary */}
         <div className="space-y-6">
@@ -276,9 +376,15 @@ async function DashboardContent() {
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-xl bg-surface-muted px-4 py-3">
-                <span className="text-muted">Total tracked</span>
+                <span className="text-muted">Total goals</span>
                 <span className="font-mono font-bold text-foreground tabular-nums">
                   {goalsResponse.meta.total}
+                </span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl bg-surface-muted px-4 py-3">
+                <span className="text-muted">Training sets logged</span>
+                <span className="font-mono font-bold text-foreground tabular-nums">
+                  {setsResponse.meta.total}
                 </span>
               </div>
             </CardContent>

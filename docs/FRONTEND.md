@@ -24,7 +24,7 @@ All communication with the Laravel Sanctum backend happens **server-side** throu
 1. On `/login` or `/register`, the Server Action (`src/actions/auth.ts`) calls Laravel and stores the returned Sanctum plain-text bearer token in an `HttpOnly`, `SameSite=Lax`, `Secure` (in production) cookie named `fitness_session_token`.
 2. Because the token stays in an `HttpOnly` cookie and all backend requests execute on the Next.js server, the bearer token is never exposed to client-side JavaScript and browser CORS issues with `http://127.0.0.1:8000/api/v1` are avoided.
 3. **`src/proxy.ts`** (Next.js 16 convention replacing legacy `middleware.ts`) performs fast optimistic redirects:
-   - Unauthenticated visitors hitting protected routes (`/dashboard`, `/profile`, `/goals*`, `/account`, `/admin*`) are redirected to `/login?next=<encodedPath>`.
+   - Unauthenticated visitors hitting protected routes (`/dashboard`, `/profile`, `/training*`, `/goals*`, `/account`, `/admin*`) are redirected to `/login?next=<encodedPath>`.
    - Cookie-holding visitors hitting `/login` or `/register` are redirected to `/dashboard`.
 4. **Authoritative verification (`src/lib/dal.ts`)**: Every protected Server Component calls `requireAuth()` (deduplicated per request with React `cache()`), which validates the cookie against `GET /api/v1/auth/me`.
 5. **Loop-free session expiry**: If Laravel returns `401 Unauthorized` during a Server Component render (where cookies cannot be mutated directly), `requireAuth()` redirects to `GET /api/auth/session-expired`, which deletes the stale cookie and redirects cleanly to `/login?reason=expired`.
@@ -56,31 +56,36 @@ src/
 │       ├── http.test.ts                  # Unit tests for HTTP client & error handling
 │       ├── client.ts                     # Server-only wrapper re-exporting http.ts
 │       ├── auth.ts                       # /auth/register, /auth/login, /auth/me, /auth/logout
-│       ├── users.ts                      # /users CRUD (owner + admin)
+│       ├── users.ts                      # /users CRUD + member profile, goals & weight training sets
 │       ├── profile.ts                    # /profile CRUD
-│       └── goals.ts                      # /goals CRUD
+│       ├── goals.ts                      # /goals CRUD
+│       └── weight-training-sets.ts       # /weight-training-sets CRUD
 ├── actions/
 │   ├── helpers.ts                        # Shared Server Action token & ApiError handlers
 │   ├── auth.ts                           # registerAction, loginAction, logoutAction
 │   ├── profile.ts                        # create/update/quickWeight/delete profile actions
 │   ├── goals.ts                          # create/update/logProgress/delete goal actions
+│   ├── weight-training-sets.ts           # create/update/delete weight training set actions
 │   ├── account.ts                        # update identity/password, delete own account
-│   └── admin-users.ts                    # admin create/update/delete user actions
+│   └── admin-users.ts                    # admin create/deactivate/activate/delete user actions
 ├── components/
 │   ├── ui/                               # Reusable Tailwind primitives (Button, Card, Badge, Alert, Forms, ProgressBar, Skeleton, ConfirmDialog)
 │   ├── layout/                           # BrandLogo, PublicHeader, AppShell
 │   ├── auth/                             # LoginForm, RegisterForm
 │   ├── dashboard/                        # QuickWeightCard
 │   ├── profile/                          # ProfileForm
+│   ├── training/                         # TrainingSetFilters, TrainingSetCard, TrainingSetForm, TrainingSetDetailActions
 │   ├── goals/                            # GoalFilters, GoalCard, GoalForm, GoalDetailActions
 │   ├── account/                          # AccountForms (identity, password, session, danger zone)
-│   └── admin/                            # AdminUsersPanel (table + create/edit/delete modals)
+│   └── admin/                            # AdminUsersPanel, AdminUserDetailActions, UserAutocompleteInput, AdminUserFilters, AdminGoalFilters, AdminSubnav, AdminForbiddenCard
 └── app/
     ├── globals.css                       # Tailwind v4 entry + semantic tokens + targeted custom CSS
     ├── layout.tsx                        # Root layout & Geist fonts
     ├── page.tsx                          # Public Landing Page (/)
     ├── error.tsx / not-found.tsx         # Global error & 404 boundaries
-    ├── api/auth/session-expired/route.ts # Clears stale cookie & redirects to /login?reason=expired
+    ├── api/
+    │   ├── auth/session-expired/route.ts # Clears stale cookie & redirects to /login?reason=expired|deactivated
+    │   └── admin/users/autocomplete/route.ts # Server-side proxy to GET /api/v1/users/autocomplete
     ├── (auth)/
     │   ├── layout.tsx                    # Split-panel athletic auth layout
     │   ├── login/page.tsx                # /login
@@ -90,29 +95,44 @@ src/
         ├── error.tsx                     # App-section error boundary (e.g. backend offline)
         ├── dashboard/page.tsx            # /dashboard
         ├── profile/page.tsx              # /profile
+        ├── training/page.tsx             # /training (filterable, paginated weight training sets)
+        ├── training/new/page.tsx         # /training/new (log set with live volume & 1RM preview)
+        ├── training/[id]/page.tsx        # /training/[id] (detail, edit, delete)
         ├── goals/page.tsx                # /goals (filterable, paginated list + inline progress log)
         ├── goals/new/page.tsx            # /goals/new
         ├── goals/[id]/page.tsx           # /goals/[id] (detail, progress update, edit, delete)
         ├── account/page.tsx              # /account
-        └── admin/users/page.tsx          # /admin/users (admin CRUD or graceful 403 panel)
+        └── admin/
+            ├── page.tsx                  # /admin (overview across users, goals, training sets)
+            ├── users/page.tsx            # /admin/users (admin CRUD or graceful 403 panel)
+            ├── users/[id]/page.tsx       # /admin/users/[id] (member profile, goals & training sets)
+            ├── goals/page.tsx            # /admin/goals (all members' goals)
+            └── training/page.tsx         # /admin/training (all members' weight training sets)
 ```
 
 ---
 
 ## 4. Route & API Endpoint Mapping
 
-| Frontend Route | Access                              | Laravel API Endpoints Consumed                                                                                                           |
-| -------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | Public                              | Optional `GET /api/v1/auth/me` (nav CTA only)                                                                                            |
-| `/login`       | Guest                               | `POST /api/v1/auth/login` (handles `422` & `429` rate limits)                                                                            |
-| `/register`    | Guest                               | `POST /api/v1/auth/register`                                                                                                             |
-| `/dashboard`   | Authenticated                       | `GET /api/v1/auth/me`, `GET /api/v1/goals`, `PATCH /api/v1/profile` (quick weight sync)                                                  |
-| `/profile`     | Authenticated                       | `GET /api/v1/profile`, `POST /api/v1/profile`, `PATCH /api/v1/profile`, `DELETE /api/v1/profile`                                         |
-| `/goals`       | Authenticated                       | `GET /api/v1/goals` (`type`, `status`, `exercise_name`, `page`, `per_page`), `PATCH /api/v1/goals/{goal}`, `DELETE /api/v1/goals/{goal}` |
-| `/goals/new`   | Authenticated                       | `GET /api/v1/auth/me` (profile weight default), `POST /api/v1/goals`                                                                     |
-| `/goals/[id]`  | Owner / Admin                       | `GET /api/v1/goals/{goal}`, `PATCH /api/v1/goals/{goal}`, `DELETE /api/v1/goals/{goal}`                                                  |
-| `/account`     | Authenticated                       | `GET /api/v1/users/{user}`, `PATCH /api/v1/users/{user}`, `DELETE /api/v1/users/{user}`, `POST /api/v1/auth/logout`                      |
-| `/admin/users` | Admin (graceful 403 for non-admins) | `GET /api/v1/users`, `POST /api/v1/users`, `PATCH /api/v1/users/{user}`, `DELETE /api/v1/users/{user}`                                   |
+| Frontend Route      | Access                                  | Laravel API Endpoints Consumed                                                                                                                                                                                                                                   |
+| ------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                 | Public                                  | Optional `GET /api/v1/auth/me` (nav CTA only)                                                                                                                                                                                                                    |
+| `/login`            | Guest                                   | `POST /api/v1/auth/login` (handles `422` & `429` rate limits)                                                                                                                                                                                                    |
+| `/register`         | Guest                                   | `POST /api/v1/auth/register`                                                                                                                                                                                                                                     |
+| `/dashboard`        | Authenticated                           | `GET /api/v1/auth/me`, `GET /api/v1/goals`, `GET /api/v1/weight-training-sets`, `PATCH /api/v1/profile` (quick weight sync)                                                                                                                                      |
+| `/profile`          | Authenticated                           | `GET /api/v1/profile`, `POST /api/v1/profile`, `PATCH /api/v1/profile`, `DELETE /api/v1/profile`                                                                                                                                                                 |
+| `/training`         | Authenticated                           | `GET /api/v1/weight-training-sets` (`exercise_name`, `weight_unit`, `min_reps`, `performed_from`, `performed_to`, `page`, `per_page`), `DELETE /api/v1/weight-training-sets/{id}`                                                                                |
+| `/training/new`     | Authenticated                           | `POST /api/v1/weight-training-sets`                                                                                                                                                                                                                              |
+| `/training/[id]`    | Owner (edit/delete) / Admin (read-only) | `GET /api/v1/weight-training-sets/{id}`, `PATCH /api/v1/weight-training-sets/{id}` (owner), `DELETE /api/v1/weight-training-sets/{id}` (owner)                                                                                                                   |
+| `/goals`            | Authenticated                           | `GET /api/v1/goals` (`type`, `status`, `exercise_name`, `page`, `per_page`), `PATCH /api/v1/goals/{goal}`, `DELETE /api/v1/goals/{goal}`                                                                                                                         |
+| `/goals/new`        | Authenticated                           | `GET /api/v1/auth/me` (profile weight default), `POST /api/v1/goals`                                                                                                                                                                                             |
+| `/goals/[id]`       | Owner (edit/delete) / Admin (read-only) | `GET /api/v1/goals/{goal}`, `PATCH /api/v1/goals/{goal}` (owner), `DELETE /api/v1/goals/{goal}` (owner)                                                                                                                                                          |
+| `/account`          | Authenticated (Owner only)              | `GET /api/v1/users/{user}`, `PATCH /api/v1/users/{user}`, `DELETE /api/v1/users/{user}`, `POST /api/v1/auth/logout`                                                                                                                                              |
+| `/admin`            | Admin (graceful 403 for non-admins)     | `GET /api/v1/users` (`role`, `status`), `GET /api/v1/goals`, `GET /api/v1/weight-training-sets`                                                                                                                                                                  |
+| `/admin/users`      | Admin (graceful 403 for non-admins)     | `GET /api/v1/users` (`role`, `status`, `search`), `POST /api/v1/users`, `PATCH /api/v1/users/{user}/deactivate`, `PATCH /api/v1/users/{user}/activate`, `DELETE /api/v1/users/{user}`                                                                            |
+| `/admin/users/[id]` | Admin (graceful 403 for non-admins)     | `GET /api/v1/users/{user}`, `GET /api/v1/users/{user}/profile`, `GET /api/v1/users/{user}/goals`, `GET /api/v1/users/{user}/weight-training-sets`, `PATCH /api/v1/users/{user}/deactivate`, `PATCH /api/v1/users/{user}/activate`, `DELETE /api/v1/users/{user}` |
+| `/admin/goals`      | Admin (graceful 403 for non-admins)     | `GET /api/v1/goals` (`user_id`, `user_name`, `type`, `status`, `exercise_name`), `GET /api/v1/users/autocomplete` (via `/api/admin/users/autocomplete`)                                                                                                          |
+| `/admin/training`   | Admin (graceful 403 for non-admins)     | `GET /api/v1/weight-training-sets` (`user_id`, `user_name`, `exercise_name`, `weight_unit`, `min_reps`, `performed_from`, `performed_to`), `GET /api/v1/users/autocomplete` (via `/api/admin/users/autocomplete`)                                                |
 
 ---
 

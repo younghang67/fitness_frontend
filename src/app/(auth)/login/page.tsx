@@ -12,9 +12,10 @@ export const metadata: Metadata = {
 async function LoginContent({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
   const params = await searchParams;
   const nextPath = typeof params.next === "string" ? params.next : undefined;
-  const expired = params.reason === "expired";
+  const reason =
+    params.reason === "expired" || params.reason === "deactivated" ? params.reason : undefined;
 
-  return <LoginForm nextPath={nextPath} expired={expired} />;
+  return <LoginForm nextPath={nextPath} reason={reason} />;
 }
 
 export default function LoginPage(props: PageProps<"/login">) {

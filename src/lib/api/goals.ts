@@ -12,6 +12,7 @@ import { requestJson } from "./client";
 
 export interface ListGoalsParams {
   user_id?: number;
+  user_name?: string;
   type?: GoalType;
   status?: GoalStatus;
   exercise_name?: string;
@@ -44,6 +45,7 @@ export async function listGoals(
     token,
     query: {
       user_id: params?.user_id,
+      user_name: params?.user_name,
       type: params?.type,
       status: params?.status,
       exercise_name: params?.exercise_name,

@@ -9,11 +9,12 @@ import {
 } from "@/actions/account";
 import { logoutAction } from "@/actions/auth";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FieldError, FieldHint, FieldLabel, Input } from "@/components/ui/form-fields";
-import { formatDate } from "@/lib/format";
+import { formatDate, getUserStatusMeta } from "@/lib/format";
 import { INITIAL_ACTION_STATE } from "@/types/api";
 import type { User } from "@/types/api";
 
@@ -31,6 +32,7 @@ export function AccountForms({ user }: { user: User }) {
     INITIAL_ACTION_STATE
   );
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const statusMeta = getUserStatusMeta(user.is_active);
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
@@ -157,6 +159,10 @@ export function AccountForms({ user }: { user: User }) {
               <span className="font-mono font-semibold text-foreground">#{user.id}</span>
             </div>
             <div className="flex items-center justify-between">
+              <span className="text-muted">Account status</span>
+              <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
+            </div>
+            <div className="flex items-center justify-between">
               <span className="text-muted">Member since</span>
               <span className="font-medium text-foreground">{formatDate(user.created_at)}</span>
             </div>
@@ -197,7 +203,7 @@ export function AccountForms({ user }: { user: User }) {
             </CardTitle>
             <CardDescription>
               Permanently deletes your user record, revokes all Sanctum tokens, and cascades
-              deletion of your fitness profile and goals.
+              deletion of your fitness profile, goals, and weight training sets.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -217,7 +223,7 @@ export function AccountForms({ user }: { user: User }) {
       <ConfirmDialog
         open={deleteDialogOpen}
         title="Permanently delete your account?"
-        description="This action cannot be undone. All tokens, profile metrics, and goals will be deleted."
+        description="This action cannot be undone. All tokens, profile metrics, goals, and weight training sets will be deleted."
         onClose={() => setDeleteDialogOpen(false)}
       >
         <form action={deleteAction} className="space-y-4">

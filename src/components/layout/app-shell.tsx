@@ -6,9 +6,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
+  Dumbbell,
   LayoutDashboard,
   Menu,
   Shield,
+  Sparkles,
   Target,
   Trophy,
   UserCog,
@@ -20,7 +22,9 @@ import { BrandLogo } from "./brand-logo";
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/profile", label: "Fitness Profile", icon: Activity },
+  { href: "/training", label: "Weight Training", icon: Dumbbell },
   { href: "/goals", label: "Goals & PRs", icon: Target },
+  { href: "/plans/generate", label: "Plan Generator", icon: Sparkles },
   { href: "/account", label: "Account", icon: UserCog },
 ];
 
@@ -28,6 +32,7 @@ const ADMIN_NAV_ITEMS = [
   { href: "/admin", label: "Admin Overview", icon: Shield },
   { href: "/admin/users", label: "Users & Profiles", icon: Users },
   { href: "/admin/goals", label: "All Goals", icon: Trophy },
+  { href: "/admin/training", label: "All Training Sets", icon: Dumbbell },
 ];
 
 const OnNavigateContext = createContext<(() => void) | undefined>(undefined);

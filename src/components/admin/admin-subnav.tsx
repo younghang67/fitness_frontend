@@ -3,12 +3,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, Target, Users } from "lucide-react";
+import { Dumbbell, LayoutGrid, Target, Users } from "lucide-react";
 
 const ADMIN_TABS = [
   { href: "/admin", label: "Overview", icon: LayoutGrid, exact: true },
   { href: "/admin/users", label: "Users & Profiles", icon: Users, exact: false },
   { href: "/admin/goals", label: "All Members' Goals", icon: Target, exact: false },
+  { href: "/admin/training", label: "All Training Sets", icon: Dumbbell, exact: false },
 ];
 
 function StaticTabs() {

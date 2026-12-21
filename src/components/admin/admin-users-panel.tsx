@@ -2,11 +2,12 @@
 
 import { useActionState, useState, useTransition } from "react";
 import Link from "next/link";
-import { Eye, Pencil, Plus, Target, Trash2, X } from "lucide-react";
+import { Eye, Plus, Target, Trash2, UserCheck, UserX, X } from "lucide-react";
 import {
+  adminActivateUserAction,
   adminCreateUserAction,
+  adminDeactivateUserAction,
   adminDeleteUserAction,
-  adminUpdateUserAction,
 } from "@/actions/admin-users";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +15,7 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FieldError, FieldLabel, Input } from "@/components/ui/form-fields";
-import { formatDate, formatNumber, getUserRoleMeta } from "@/lib/format";
+import { formatDate, formatNumber, getUserRoleMeta, getUserStatusMeta } from "@/lib/format";
 import { INITIAL_ACTION_STATE } from "@/types/api";
 import type { ActionState, User } from "@/types/api";
 
@@ -115,104 +116,6 @@ function CreateUserModal({ open, onClose }: { open: boolean; onClose: () => void
   );
 }
 
-function EditUserModal({ user, onClose }: { user: User; onClose: () => void }) {
-  const boundAction = adminUpdateUserAction.bind(null, user.id);
-  const [state, action, pending] = useActionState(boundAction, INITIAL_ACTION_STATE);
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="admin-edit-user-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-    >
-      <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl">
-        <div className="flex items-center justify-between">
-          <h2 id="admin-edit-user-title" className="text-lg font-semibold text-foreground">
-            Edit User #{user.id}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="cursor-pointer rounded-lg p-1.5 text-muted hover:bg-surface-muted hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="mt-4 space-y-4">
-          {state.status === "success" && state.message && (
-            <Alert tone="success">{state.message}</Alert>
-          )}
-          {state.status === "error" && state.message && <Alert tone="error">{state.message}</Alert>}
-
-          <form action={action} className="space-y-3.5">
-            <div>
-              <FieldLabel htmlFor="admin-edit-name">Full name</FieldLabel>
-              <Input
-                id="admin-edit-name"
-                name="name"
-                defaultValue={user.name}
-                required
-                maxLength={255}
-                hasError={Boolean(state.errors?.name)}
-              />
-              <FieldError errors={state.errors?.name} />
-            </div>
-            <div>
-              <FieldLabel htmlFor="admin-edit-email">Email</FieldLabel>
-              <Input
-                id="admin-edit-email"
-                name="email"
-                type="email"
-                defaultValue={user.email}
-                required
-                maxLength={255}
-                hasError={Boolean(state.errors?.email)}
-              />
-              <FieldError errors={state.errors?.email} />
-            </div>
-            <div>
-              <FieldLabel htmlFor="admin-edit-password">New password (optional)</FieldLabel>
-              <Input
-                id="admin-edit-password"
-                name="password"
-                type="password"
-                minLength={8}
-                placeholder="Leave blank to keep existing"
-                hasError={Boolean(state.errors?.password)}
-              />
-              <FieldError errors={state.errors?.password} />
-            </div>
-            <div>
-              <FieldLabel htmlFor="admin-edit-password-confirm">Confirm new password</FieldLabel>
-              <Input
-                id="admin-edit-password-confirm"
-                name="password_confirmation"
-                type="password"
-                minLength={8}
-                placeholder="Required if changing password"
-                hasError={Boolean(state.errors?.password_confirmation)}
-              />
-              <FieldError errors={state.errors?.password_confirmation} />
-            </div>
-
-            <div className="flex justify-end gap-2.5 pt-2">
-              <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-                Close
-              </Button>
-              <Button type="submit" loading={pending}>
-                Save changes
-              </Button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function AdminUsersPanel({
   users,
   currentUserId,
@@ -221,16 +124,35 @@ export function AdminUsersPanel({
   currentUserId: number;
 }) {
   const [createOpen, setCreateOpen] = useState(false);
-  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [deactivatingUser, setDeactivatingUser] = useState<User | null>(null);
+  const [activatingUser, setActivatingUser] = useState<User | null>(null);
   const [deletingUser, setDeletingUser] = useState<User | null>(null);
-  const [deleteState, setDeleteState] = useState<ActionState | null>(null);
-  const [deletePending, startDeleteTransition] = useTransition();
+  const [actionState, setActionState] = useState<ActionState | null>(null);
+  const [actionPending, startActionTransition] = useTransition();
+
+  const handleDeactivate = () => {
+    if (!deactivatingUser) return;
+    startActionTransition(async () => {
+      const result = await adminDeactivateUserAction(deactivatingUser.id);
+      setActionState(result);
+      setDeactivatingUser(null);
+    });
+  };
+
+  const handleActivate = () => {
+    if (!activatingUser) return;
+    startActionTransition(async () => {
+      const result = await adminActivateUserAction(activatingUser.id);
+      setActionState(result);
+      setActivatingUser(null);
+    });
+  };
 
   const handleDelete = () => {
     if (!deletingUser) return;
-    startDeleteTransition(async () => {
-      const result = await adminDeleteUserAction(deletingUser.id);
-      setDeleteState(result);
+    startActionTransition(async () => {
+      const result = await adminDeleteUserAction(deletingUser.id, false);
+      setActionState(result);
       setDeletingUser(null);
     });
   };
@@ -239,7 +161,8 @@ export function AdminUsersPanel({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          Manage user accounts returned by <code className="font-mono text-xs">/api/v1/users</code>.
+          Manage accounts returned by <code className="font-mono text-xs">/api/v1/users</code>.
+          Admins can create, inspect, deactivate/reactivate, or delete other accounts.
         </p>
         <Button type="button" onClick={() => setCreateOpen(true)}>
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -247,11 +170,11 @@ export function AdminUsersPanel({
         </Button>
       </div>
 
-      {deleteState?.status === "success" && deleteState.message && (
-        <Alert tone="success">{deleteState.message}</Alert>
+      {actionState?.status === "success" && actionState.message && (
+        <Alert tone="success">{actionState.message}</Alert>
       )}
-      {deleteState?.status === "error" && deleteState.message && (
-        <Alert tone="error">{deleteState.message}</Alert>
+      {actionState?.status === "error" && actionState.message && (
+        <Alert tone="error">{actionState.message}</Alert>
       )}
 
       <Card className="overflow-hidden">
@@ -267,6 +190,7 @@ export function AdminUsersPanel({
                   <tr>
                     <th className="px-5 py-3.5 font-semibold">User</th>
                     <th className="px-5 py-3.5 font-semibold">Role</th>
+                    <th className="px-5 py-3.5 font-semibold">Status</th>
                     <th className="px-5 py-3.5 font-semibold">Fitness Profile</th>
                     <th className="px-5 py-3.5 font-semibold">Goals</th>
                     <th className="px-5 py-3.5 font-semibold">Created</th>
@@ -276,7 +200,10 @@ export function AdminUsersPanel({
                 <tbody className="divide-y divide-border">
                   {users.map((user) => {
                     const roleMeta = getUserRoleMeta(user.role);
+                    const isActive = user.is_active !== false;
+                    const statusMeta = getUserStatusMeta(isActive);
                     const goalsCount = user.goals_count ?? user.goals?.length ?? 0;
+                    const isSelf = user.id === currentUserId;
 
                     return (
                       <tr key={user.id} className="transition-colors hover:bg-surface-muted/40">
@@ -288,7 +215,7 @@ export function AdminUsersPanel({
                             >
                               {user.name}
                             </Link>
-                            {user.id === currentUserId && <Badge tone="emerald">You</Badge>}
+                            {isSelf && <Badge tone="emerald">You</Badge>}
                           </div>
                           <p className="text-xs text-muted">
                             #{user.id} · {user.email}
@@ -296,6 +223,16 @@ export function AdminUsersPanel({
                         </td>
                         <td className="px-5 py-4">
                           <Badge tone={roleMeta.tone}>{roleMeta.label}</Badge>
+                        </td>
+                        <td className="px-5 py-4">
+                          <div className="space-y-0.5">
+                            <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
+                            {!isActive && user.deactivated_at && (
+                              <p className="text-[11px] text-muted">
+                                Since {formatDate(user.deactivated_at)}
+                              </p>
+                            )}
+                          </div>
                         </td>
                         <td className="px-5 py-4">
                           {user.profile ? (
@@ -331,22 +268,39 @@ export function AdminUsersPanel({
                               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                               View
                             </Link>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setEditingUser(user)}
-                            >
-                              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                              Edit
-                            </Button>
+
+                            {!isSelf &&
+                              (isActive ? (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  className="text-amber-700 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-500/10"
+                                  onClick={() => setDeactivatingUser(user)}
+                                >
+                                  <UserX className="h-3.5 w-3.5" aria-hidden="true" />
+                                  Deactivate
+                                </Button>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  className="text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-500/10"
+                                  onClick={() => setActivatingUser(user)}
+                                >
+                                  <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                                  Reactivate
+                                </Button>
+                              ))}
+
                             <Button
                               type="button"
                               variant="ghost"
                               size="sm"
-                              disabled={user.id === currentUserId}
+                              disabled={isSelf}
                               title={
-                                user.id === currentUserId
+                                isSelf
                                   ? "Use Account Settings to delete your own account"
                                   : `Delete ${user.name}`
                               }
@@ -368,13 +322,33 @@ export function AdminUsersPanel({
       </Card>
 
       <CreateUserModal open={createOpen} onClose={() => setCreateOpen(false)} />
-      {editingUser && <EditUserModal user={editingUser} onClose={() => setEditingUser(null)} />}
+
+      <ConfirmDialog
+        open={Boolean(deactivatingUser)}
+        title={`Deactivate ${deactivatingUser?.name ?? "user"}?`}
+        description="This immediately revokes all active Sanctum tokens for this user and blocks sign-in and API access until reactivated."
+        confirmLabel="Deactivate account"
+        pending={actionPending}
+        onConfirm={handleDeactivate}
+        onClose={() => setDeactivatingUser(null)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(activatingUser)}
+        title={`Reactivate ${activatingUser?.name ?? "user"}?`}
+        description="This clears the deactivation status so the user can sign in and access their fitness account again."
+        confirmLabel="Reactivate account"
+        pending={actionPending}
+        onConfirm={handleActivate}
+        onClose={() => setActivatingUser(null)}
+      />
+
       <ConfirmDialog
         open={Boolean(deletingUser)}
         title={`Delete ${deletingUser?.name ?? "user"}?`}
-        description="This revokes all Sanctum tokens for this user and cascades deletion of their profile and goals."
+        description="This revokes all Sanctum tokens for this user and cascades deletion of their profile, goals, and weight training sets."
         confirmLabel="Delete user"
-        pending={deletePending}
+        pending={actionPending}
         onConfirm={handleDelete}
         onClose={() => setDeletingUser(null)}
       />

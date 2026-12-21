@@ -21,7 +21,15 @@ import {
 import { INITIAL_ACTION_STATE } from "@/types/api";
 import type { UserGoal } from "@/types/api";
 
-export function GoalCard({ goal, showOwner = false }: { goal: UserGoal; showOwner?: boolean }) {
+export function GoalCard({
+  goal,
+  showOwner = false,
+  readOnly = false,
+}: {
+  goal: UserGoal;
+  showOwner?: boolean;
+  readOnly?: boolean;
+}) {
   const statusMeta = getGoalStatusMeta(goal.status);
   const boundLogAction = logGoalProgressAction.bind(null, goal.id);
   const [logState, logAction, logPending] = useActionState(boundLogAction, INITIAL_ACTION_STATE);
@@ -129,63 +137,73 @@ export function GoalCard({ goal, showOwner = false }: { goal: UserGoal; showOwne
 
         {/* Inline Progress Update + Actions */}
         <div className="space-y-3 border-t border-border pt-4">
-          {logState.status === "success" && logState.message && (
-            <Alert tone="success">{logState.message}</Alert>
-          )}
-          {logState.status === "error" && logState.message && (
-            <Alert tone="error">{logState.message}</Alert>
-          )}
+          {!readOnly && (
+            <>
+              {logState.status === "success" && logState.message && (
+                <Alert tone="success">{logState.message}</Alert>
+              )}
+              {logState.status === "error" && logState.message && (
+                <Alert tone="error">{logState.message}</Alert>
+              )}
 
-          <form action={logAction} className="flex items-center gap-2">
-            <label htmlFor={`log-goal-${goal.id}`} className="sr-only">
-              Log new value in {goal.unit}
-            </label>
-            <Input
-              id={`log-goal-${goal.id}`}
-              name="current_value"
-              type="number"
-              step="0.01"
-              min="0.01"
-              max="999999.99"
-              defaultValue={goal.current_value}
-              placeholder={`New ${goal.unit}`}
-              className="h-9 py-1.5 text-xs"
-              required
-            />
-            <Button type="submit" size="sm" variant="secondary" loading={logPending}>
-              Log
-            </Button>
-          </form>
+              <form action={logAction} className="flex items-center gap-2">
+                <label htmlFor={`log-goal-${goal.id}`} className="sr-only">
+                  Log new value in {goal.unit}
+                </label>
+                <Input
+                  id={`log-goal-${goal.id}`}
+                  name="current_value"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  max="999999.99"
+                  defaultValue={goal.current_value}
+                  placeholder={`New ${goal.unit}`}
+                  className="h-9 py-1.5 text-xs"
+                  required
+                />
+                <Button type="submit" size="sm" variant="secondary" loading={logPending}>
+                  Log
+                </Button>
+              </form>
+            </>
+          )}
 
           <div className="flex items-center justify-between gap-2">
             <Link
               href={`/goals/${goal.id}`}
               className={buttonClasses({ variant: "outline", size: "sm" })}
             >
-              Details &amp; Edit
+              {readOnly ? "View Details" : "Details & Edit"}
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
-            <button
-              type="button"
-              onClick={() => setDeleteOpen(true)}
-              aria-label={`Delete ${goal.title}`}
-              className="cursor-pointer rounded-lg p-2 text-muted transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
-            >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-            </button>
+            {readOnly ? (
+              <span className="text-[11px] font-medium text-muted">Read-only</span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setDeleteOpen(true)}
+                aria-label={`Delete ${goal.title}`}
+                className="cursor-pointer rounded-lg p-2 text-muted transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
       </CardContent>
 
-      <ConfirmDialog
-        open={deleteOpen}
-        title="Delete this goal?"
-        description={`"${goal.title}" and its tracked progress will be permanently removed.`}
-        confirmLabel="Delete goal"
-        pending={deletePending}
-        onConfirm={handleDelete}
-        onClose={() => setDeleteOpen(false)}
-      />
+      {!readOnly && (
+        <ConfirmDialog
+          open={deleteOpen}
+          title="Delete this goal?"
+          description={`"${goal.title}" and its tracked progress will be permanently removed.`}
+          confirmLabel="Delete goal"
+          pending={deletePending}
+          onConfirm={handleDelete}
+          onClose={() => setDeleteOpen(false)}
+        />
+      )}
     </Card>
   );
 }
