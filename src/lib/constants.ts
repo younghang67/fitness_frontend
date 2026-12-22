@@ -24,8 +24,6 @@ export const USER_STATUS_OPTIONS: { value: UserStatus; label: string }[] = [
 export const GENDER_OPTIONS: { value: Gender; label: string }[] = [
   { value: "male", label: "Male" },
   { value: "female", label: "Female" },
-  { value: "non_binary", label: "Non-binary" },
-  { value: "prefer_not_to_say", label: "Prefer not to say" },
 ];
 
 export const ACTIVITY_LEVEL_OPTIONS: {

@@ -39,6 +39,9 @@ export interface UserProfile {
   height_cm: number;
   weight_kg: number;
   body_fat_percentage: number | null;
+  neck_circumference: number | null;
+  waist_circumference: number | null;
+  hip_circumference: number | null;
   gender: Gender | null;
   activity_level: ActivityLevel;
   experience_level: ExperienceLevel;
@@ -160,6 +163,20 @@ export interface PaginatedResponse<T> {
   meta: PaginationMeta;
 }
 
+export type OtpPurpose = "registration" | "user_create" | "user_delete";
+
+export interface OtpDispatchData {
+  email: string;
+  purpose: OtpPurpose;
+  expires_in_minutes: number;
+  target_user_id?: number;
+}
+
+export interface OtpDispatchResponse {
+  message: string;
+  data: OtpDispatchData;
+}
+
 export type ApiValidationErrors = Record<string, string[]>;
 
 export interface ActionState {
@@ -167,6 +184,10 @@ export interface ActionState {
   message?: string;
   errors?: ApiValidationErrors;
   timestamp?: number;
+}
+
+export interface OtpActionState extends ActionState {
+  otp?: OtpDispatchData;
 }
 
 export const INITIAL_ACTION_STATE: ActionState = {

@@ -71,6 +71,33 @@ describe("requestJson HTTP client", () => {
     );
   });
 
+  it("sends JSON body on DELETE requests (e.g. OTP deletion confirmation)", async () => {
+    let capturedMethod = "";
+    let capturedHeaders: Record<string, string> = {};
+    let capturedBody = "";
+
+    const mockFetch: typeof fetch = async (_input, init) => {
+      capturedMethod = String(init?.method ?? "");
+      capturedHeaders = (init?.headers ?? {}) as Record<string, string>;
+      capturedBody = String(init?.body ?? "");
+      return new Response(null, { status: 204 });
+    };
+
+    const result = await requestJson<void>("/users/5", {
+      method: "DELETE",
+      token: "admin-token",
+      body: { otp: "739204" },
+      baseUrl: "http://127.0.0.1:8000/api/v1",
+      fetchImpl: mockFetch,
+    });
+
+    assert.equal(result, undefined);
+    assert.equal(capturedMethod, "DELETE");
+    assert.equal(capturedHeaders["Content-Type"], "application/json");
+    assert.equal(capturedHeaders.Authorization, "Bearer admin-token");
+    assert.deepEqual(JSON.parse(capturedBody), { otp: "739204" });
+  });
+
   it("throws friendly 503 ApiError when backend is unreachable", async () => {
     const mockFetch: typeof fetch = async () => {
       throw new TypeError("fetch failed");

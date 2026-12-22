@@ -3,6 +3,7 @@ import type {
   ApiResourceResponse,
   GoalStatus,
   GoalType,
+  OtpDispatchResponse,
   PaginatedResponse,
   User,
   UserAutocompleteItem,
@@ -47,11 +48,17 @@ export interface ListUserWeightTrainingSetsParams {
   per_page?: number;
 }
 
+export interface RequestCreateUserOtpPayload {
+  email: string;
+  name?: string;
+}
+
 export interface CreateUserPayload {
   name: string;
   email: string;
   password: string;
   password_confirmation: string;
+  otp: string;
 }
 
 export interface UpdateUserPayload {
@@ -95,6 +102,17 @@ export async function autocompleteUsers(
     }
   );
   return response.data;
+}
+
+export async function requestCreateUserOtp(
+  token: string,
+  payload: RequestCreateUserOtpPayload
+): Promise<OtpDispatchResponse> {
+  return requestJson<OtpDispatchResponse>("/users/otp", {
+    method: "POST",
+    token,
+    body: payload,
+  });
 }
 
 export async function createUser(token: string, payload: CreateUserPayload): Promise<User> {
@@ -202,9 +220,20 @@ export async function activateUser(token: string, userId: number): Promise<User>
   return response.data;
 }
 
-export async function deleteUser(token: string, userId: number): Promise<void> {
+export async function requestDeleteUserOtp(
+  token: string,
+  userId: number
+): Promise<OtpDispatchResponse> {
+  return requestJson<OtpDispatchResponse>(`/users/${userId}/delete-otp`, {
+    method: "POST",
+    token,
+  });
+}
+
+export async function deleteUser(token: string, userId: number, otp: string): Promise<void> {
   await requestJson<void>(`/users/${userId}`, {
     method: "DELETE",
     token,
+    body: { otp },
   });
 }

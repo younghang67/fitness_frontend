@@ -69,7 +69,7 @@ src/
 │   ├── account.ts                        # update identity/password, delete own account
 │   └── admin-users.ts                    # admin create/deactivate/activate/delete user actions
 ├── components/
-│   ├── ui/                               # Reusable Tailwind primitives (Button, Card, Badge, Alert, Forms, ProgressBar, Skeleton, ConfirmDialog)
+│   ├── ui/                               # Reusable Tailwind primitives (Button, Card, Badge, Alert, Input, Textarea, Dropdown, DatePicker, form-fields barrel, ProgressBar, Skeleton, ConfirmDialog)
 │   ├── layout/                           # BrandLogo, PublicHeader, AppShell
 │   ├── auth/                             # LoginForm, RegisterForm
 │   ├── dashboard/                        # QuickWeightCard
@@ -156,6 +156,7 @@ cp .env.example .env.local
 - Semantic color variables (`--background`, `--surface`, `--foreground`, `--accent`, etc.) automatically adapt between light and dark OS themes via `@media (prefers-color-scheme: dark)` and are registered in `@theme inline`.
 - Custom CSS in `src/app/globals.css` is intentionally minimal and limited to effects that benefit from custom rules (`.bg-athletic-grid` and `.hero-glow`).
 - **Prettier + Tailwind Class Sorting**: `.prettierrc` enables `prettier-plugin-tailwindcss` with `"tailwindStylesheet": "./src/app/globals.css"` (required for Tailwind CSS v4).
+- **Custom Form Controls Standard**: All forms and filter bars use the custom accessible primitives exported from `@/components/ui/form-fields` (`Input`, `Textarea`, `Dropdown`, `DatePicker`, `FieldLabel`, `FieldHint`, `FieldError`) backed by dedicated modules in `src/components/ui/input.tsx`, `src/components/ui/dropdown.tsx`, and `src/components/ui/date-picker.tsx`. Avoid raw `<select>`, `<input type="date">`, or `<input type="datetime-local">` in feature components.
 
 Run formatting commands anytime:
 

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { RotateCcw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/form-fields";
+import { Dropdown, Input } from "@/components/ui/form-fields";
 import { USER_ROLE_OPTIONS, USER_STATUS_OPTIONS } from "@/lib/constants";
 
 export function AdminUserFilters({
@@ -36,8 +36,11 @@ export function AdminUserFilters({
 
   const hasFilters = Boolean(role || status || search);
 
+  const formKey = `${role ?? ""}|${status ?? ""}|${search ?? ""}`;
+
   return (
     <form
+      key={formKey}
       onSubmit={handleSubmit}
       className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-12"
     >
@@ -45,28 +48,26 @@ export function AdminUserFilters({
         <label htmlFor="admin-filter-role" className="sr-only">
           Filter by role
         </label>
-        <Select id="admin-filter-role" name="role" defaultValue={role ?? ""}>
-          <option value="">All roles</option>
-          {USER_ROLE_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
+        <Dropdown
+          id="admin-filter-role"
+          name="role"
+          defaultValue={role ?? ""}
+          placeholder="All roles"
+          options={[{ value: "", label: "All roles" }, ...USER_ROLE_OPTIONS]}
+        />
       </div>
 
       <div className="sm:col-span-3">
         <label htmlFor="admin-filter-status" className="sr-only">
           Filter by account status
         </label>
-        <Select id="admin-filter-status" name="status" defaultValue={status ?? ""}>
-          <option value="">All statuses</option>
-          {USER_STATUS_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
+        <Dropdown
+          id="admin-filter-status"
+          name="status"
+          defaultValue={status ?? ""}
+          placeholder="All statuses"
+          options={[{ value: "", label: "All statuses" }, ...USER_STATUS_OPTIONS]}
+        />
       </div>
 
       <div className="sm:col-span-4">

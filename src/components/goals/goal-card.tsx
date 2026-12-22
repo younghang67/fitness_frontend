@@ -159,7 +159,8 @@ export function GoalCard({
                   max="999999.99"
                   defaultValue={goal.current_value}
                   placeholder={`New ${goal.unit}`}
-                  className="h-9 py-1.5 text-xs"
+                  inputSize="sm"
+                  suffix={goal.unit}
                   required
                 />
                 <Button type="submit" size="sm" variant="secondary" loading={logPending}>

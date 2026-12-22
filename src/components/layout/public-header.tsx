@@ -64,6 +64,12 @@ export function PublicHeader() {
             Metrics Engine
           </a>
           <a
+            href="#calculator"
+            className="text-sm font-medium text-muted transition-colors hover:text-foreground"
+          >
+            Body Fat Calculator
+          </a>
+          <a
             href="#how-it-works"
             className="text-sm font-medium text-muted transition-colors hover:text-foreground"
           >

@@ -36,3 +36,14 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## UI Form Controls Standard
+
+Always use the custom form primitives exported from `@/components/ui/form-fields` for all new and updated UI work across the app:
+
+- **Text / number / email / password / search fields**: Use `<Input />` (from `src/components/ui/input.tsx`). It provides the unified modern control shell, `inputSize` (`"sm" | "md" | "lg"`), `leadingIcon`, `trailingIcon`, `prefix`, `suffix`, automatic password visibility toggle for `type="password"`, and search icon + clear button for `type="search"`.
+- **Multi-line text**: Use `<Textarea />` (from `src/components/ui/input.tsx`).
+- **Dropdowns / selects**: Always use `<Dropdown />` (from `src/components/ui/dropdown.tsx`) with typed `options: DropdownOption[]` (`value`, `label`, optional `description`, `badge`, `disabled`). Never use raw HTML `<select>` elements.
+- **Dates and timestamps**: Always use `<DatePicker />` (from `src/components/ui/date-picker.tsx`) with `mode="date"` (`YYYY-MM-DD`) or `mode="datetime"` (`YYYY-MM-DDTHH:mm` UTC). Never use `<input type="date">` or `<input type="datetime-local">`.
+- **Field chrome**: Pair controls with `<FieldLabel />`, `<FieldHint />`, and `<FieldError />` from `@/components/ui/form-fields`.
+- Raw `<input>` is only permitted for `<input type="hidden" />` or inside `src/components/ui/` primitives themselves.

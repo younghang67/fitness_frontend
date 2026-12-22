@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { PublicHeader } from "@/components/layout/public-header";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { BodyFatCalculator } from "@/components/home/body-fat-calculator";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
@@ -329,50 +330,79 @@ export default function LandingPage(props: PageProps<"/">) {
           </div>
         </section>
 
-        {/* How It Works */}
-        <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="text-center">
+        {/* Public Body Fat Calculator */}
+        <section id="calculator" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
             <p className="font-mono text-xs font-semibold tracking-widest text-accent uppercase">
-              Workflow
+              Free Tool
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              From sign-up to first PR in three steps
+              U.S. Navy Body Fat Calculator
             </h2>
-          </div>
-
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {STEPS.map(({ step, title, description }) => (
-              <div key={step} className="relative rounded-2xl border border-border bg-surface p-6">
-                <span className="font-mono text-sm font-bold text-accent">{step}</span>
-                <h3 className="mt-3 text-lg font-semibold text-foreground">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* CTA Banner */}
-          <div className="mt-16 overflow-hidden rounded-3xl bg-slate-900 px-6 py-12 text-center text-white shadow-xl sm:px-12 dark:border dark:border-slate-800">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400">
-              <Target className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
-              Ready to lock in your next goal?
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-slate-300 sm:text-base">
-              Create your free Kinetix account to set up your biometric profile and start tracking
-              body weight and exercise personal records today.
+            <p className="mt-3 text-base leading-relaxed text-muted">
+              Estimate your body fat percentage instantly using tape measurements in centimeters—no
+              account required. Create a profile anytime to save your circumferences and keep body
+              fat synced automatically.
             </p>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Link href="/register" className={buttonClasses({ variant: "primary", size: "lg" })}>
-                Create free account
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/login"
-                className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-700 px-6 text-base font-semibold text-white transition-colors hover:bg-slate-800"
-              >
-                Sign in
-              </Link>
+          </div>
+
+          <div className="mt-10">
+            <BodyFatCalculator />
+          </div>
+        </section>
+
+        {/* How It Works */}
+        <section id="how-it-works" className="border-t border-border bg-surface/40">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <p className="font-mono text-xs font-semibold tracking-widest text-accent uppercase">
+                Workflow
+              </p>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                From sign-up to first PR in three steps
+              </h2>
+            </div>
+
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
+              {STEPS.map(({ step, title, description }) => (
+                <div
+                  key={step}
+                  className="relative rounded-2xl border border-border bg-surface p-6"
+                >
+                  <span className="font-mono text-sm font-bold text-accent">{step}</span>
+                  <h3 className="mt-3 text-lg font-semibold text-foreground">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* CTA Banner */}
+            <div className="mt-16 overflow-hidden rounded-3xl bg-slate-900 px-6 py-12 text-center text-white shadow-xl sm:px-12 dark:border dark:border-slate-800">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400">
+                <Target className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
+                Ready to lock in your next goal?
+              </h2>
+              <p className="mx-auto mt-3 max-w-xl text-sm text-slate-300 sm:text-base">
+                Create your free Kinetix account to set up your biometric profile and start tracking
+                body weight and exercise personal records today.
+              </p>
+              <div className="mt-7 flex flex-wrap justify-center gap-3">
+                <Link
+                  href="/register"
+                  className={buttonClasses({ variant: "primary", size: "lg" })}
+                >
+                  Create free account
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/login"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-700 px-6 text-base font-semibold text-white transition-colors hover:bg-slate-800"
+                >
+                  Sign in
+                </Link>
+              </div>
             </div>
           </div>
         </section>
