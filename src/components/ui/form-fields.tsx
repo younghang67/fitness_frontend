@@ -7,11 +7,14 @@ import type {
 } from "react";
 
 const BASE_CONTROL_CLASSES =
-  "border-border bg-surface text-foreground placeholder:text-muted/70 focus:border-accent focus:ring-accent/20 block w-full rounded-xl border px-3.5 py-2.5 text-sm transition-colors focus:ring-3 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
+  "block w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted/60 hover:border-border-strong focus:border-foreground/40 focus:ring-4 focus:ring-foreground/5 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
 
 export function FieldLabel({ className = "", ...props }: LabelHTMLAttributes<HTMLLabelElement>) {
   return (
-    <label className={`mb-1.5 block text-sm font-medium text-foreground ${className}`} {...props} />
+    <label
+      className={`mb-1.5 block text-[13px] font-medium text-foreground ${className}`}
+      {...props}
+    />
   );
 }
 
@@ -41,8 +44,8 @@ export function Input({ hasError = false, className = "", ...props }: InputProps
   return (
     <input
       aria-invalid={hasError || undefined}
-      className={`${BASE_CONTROL_CLASSES} ${
-        hasError ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/20" : ""
+      className={`${BASE_CONTROL_CLASSES} h-10 ${
+        hasError ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/10" : ""
       } ${className}`}
       {...props}
     />
@@ -57,8 +60,8 @@ export function Select({ hasError = false, className = "", ...props }: SelectPro
   return (
     <select
       aria-invalid={hasError || undefined}
-      className={`${BASE_CONTROL_CLASSES} ${
-        hasError ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/20" : ""
+      className={`${BASE_CONTROL_CLASSES} h-10 ${
+        hasError ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/10" : ""
       } ${className}`}
       {...props}
     />
@@ -73,8 +76,8 @@ export function Textarea({ hasError = false, className = "", ...props }: Textare
   return (
     <textarea
       aria-invalid={hasError || undefined}
-      className={`${BASE_CONTROL_CLASSES} min-h-24 resize-y ${
-        hasError ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/20" : ""
+      className={`${BASE_CONTROL_CLASSES} min-h-24 resize-y py-2.5 ${
+        hasError ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/10" : ""
       } ${className}`}
       {...props}
     />

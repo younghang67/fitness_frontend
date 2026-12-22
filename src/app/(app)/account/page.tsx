@@ -22,10 +22,8 @@ export default function AccountPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-mono text-xs font-semibold tracking-widest text-accent uppercase">
-          Account &amp; Security
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <p className="text-sm font-medium text-muted">Account &amp; Security</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Account Settings
         </h1>
         <p className="mt-1 text-sm text-muted">

@@ -31,7 +31,7 @@ export function TrainingSetDetailActions({ set }: { set: WeightTrainingSet }) {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Calculator className="h-4 w-4 text-accent" aria-hidden="true" />
+            <Calculator className="h-4 w-4 text-muted" aria-hidden="true" />
             <CardTitle className="text-base">PR Auto-Sync &amp; Formulas</CardTitle>
           </div>
           <CardDescription>
@@ -41,17 +41,17 @@ export function TrainingSetDetailActions({ set }: { set: WeightTrainingSet }) {
         <CardContent className="space-y-3 text-xs leading-relaxed text-muted">
           <div className="rounded-xl bg-surface-muted p-3">
             <p className="font-semibold text-foreground">Set Volume</p>
-            <p className="mt-0.5 font-mono">weight &times; reps</p>
+            <p className="mt-0.5 tabular-nums">weight &times; reps</p>
           </div>
           <div className="rounded-xl bg-surface-muted p-3">
             <p className="font-semibold text-foreground">Estimated 1RM (Epley)</p>
-            <p className="mt-0.5 font-mono">weight &times; (1 + reps / 30)</p>
+            <p className="mt-0.5 tabular-nums">weight &times; (1 + reps / 30)</p>
             <p className="mt-1">Equals weight when reps = 1, or null for bodyweight sets.</p>
           </div>
           <div className="rounded-xl bg-surface-muted p-3">
             <p className="font-semibold text-foreground">Active PR Goal Sync</p>
             <p className="mt-0.5">
-              Saving a set advances matching active <span className="font-mono">increase</span>{" "}
+              Saving a set advances matching active <span className="tabular-nums">increase</span>{" "}
               Personal Record goals for <strong>{set.exercise_name}</strong> (kg, lb, or reps).
             </p>
           </div>

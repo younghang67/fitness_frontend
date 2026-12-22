@@ -44,9 +44,9 @@ function ActiveTabs() {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors ${
+            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
               active
-                ? "border-accent/30 bg-accent-soft font-semibold text-accent"
+                ? "border-transparent bg-ink font-medium text-ink-foreground"
                 : "border-border bg-surface text-muted hover:bg-surface-muted hover:text-foreground"
             }`}
           >

@@ -29,10 +29,8 @@ async function ProfileContent() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="font-mono text-xs font-semibold tracking-widest text-accent uppercase">
-          Biometrics &amp; Energy
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <p className="text-sm font-medium text-muted">Biometrics &amp; Energy</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Fitness Profile
         </h1>
         <p className="mt-1 text-sm text-muted">
@@ -47,10 +45,10 @@ async function ProfileContent() {
             <Card>
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-muted uppercase">Age</span>
-                  <Calendar className="h-4 w-4 text-accent" aria-hidden="true" />
+                  <span className="text-sm text-muted">Age</span>
+                  <Calendar className="h-4 w-4 text-muted" aria-hidden="true" />
                 </div>
-                <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+                <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                   {profile.metrics.age} <span className="text-sm font-normal text-muted">yrs</span>
                 </p>
                 <p className="mt-1 text-xs text-muted">Born {formatDate(profile.date_of_birth)}</p>
@@ -60,11 +58,11 @@ async function ProfileContent() {
             <Card>
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-muted uppercase">BMI</span>
-                  <Gauge className="h-4 w-4 text-accent" aria-hidden="true" />
+                  <span className="text-sm text-muted">BMI</span>
+                  <Gauge className="h-4 w-4 text-muted" aria-hidden="true" />
                 </div>
                 <div className="mt-2 flex items-baseline gap-2.5">
-                  <p className="font-mono text-2xl font-bold text-foreground tabular-nums">
+                  <p className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                     {formatNumber(profile.metrics.bmi, 2)}
                   </p>
                   {bmiMeta && <Badge tone={bmiMeta.tone}>{bmiMeta.label}</Badge>}
@@ -78,10 +76,10 @@ async function ProfileContent() {
             <Card>
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-muted uppercase">BMR</span>
-                  <Flame className="h-4 w-4 text-accent" aria-hidden="true" />
+                  <span className="text-sm text-muted">BMR</span>
+                  <Flame className="h-4 w-4 text-muted" aria-hidden="true" />
                 </div>
-                <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+                <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                   {formatNumber(profile.metrics.bmr, 0)}{" "}
                   <span className="text-sm font-normal text-muted">kcal/day</span>
                 </p>
@@ -92,10 +90,10 @@ async function ProfileContent() {
             <Card>
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-muted uppercase">TDEE</span>
-                  <TrendingUp className="h-4 w-4 text-accent" aria-hidden="true" />
+                  <span className="text-sm text-muted">TDEE</span>
+                  <TrendingUp className="h-4 w-4 text-muted" aria-hidden="true" />
                 </div>
-                <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+                <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                   {formatNumber(profile.metrics.tdee, 0)}{" "}
                   <span className="text-sm font-normal text-muted">kcal/day</span>
                 </p>
@@ -107,7 +105,7 @@ async function ProfileContent() {
           <Card>
             <CardContent className="flex flex-wrap items-center gap-x-8 gap-y-3 px-6 py-4 text-sm">
               <div className="flex items-center gap-2">
-                <Scale className="h-4 w-4 text-accent" aria-hidden="true" />
+                <Scale className="h-4 w-4 text-muted" aria-hidden="true" />
                 <span className="text-muted">Gender:</span>
                 <span className="font-medium text-foreground">{formatGender(profile.gender)}</span>
               </div>

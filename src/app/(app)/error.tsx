@@ -23,7 +23,9 @@ export default function AppSectionError({
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
           <AlertTriangle className="h-6 w-6" aria-hidden="true" />
         </div>
-        <h2 className="mt-4 text-lg font-bold text-foreground">Unable to load data</h2>
+        <h2 className="mt-4 text-lg font-semibold tracking-tight text-foreground">
+          Unable to load data
+        </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           {error.message ||
             "Could not reach the Fitness API backend. Verify the Laravel API is running and retry."}

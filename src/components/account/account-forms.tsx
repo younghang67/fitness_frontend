@@ -42,7 +42,7 @@ export function AccountForms({ user }: { user: User }) {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <UserIcon className="h-4 w-4 text-accent" aria-hidden="true" />
+              <UserIcon className="h-4 w-4 text-muted" aria-hidden="true" />
               <CardTitle className="text-base">Account Identity</CardTitle>
             </div>
             <CardDescription>Update your display name and login email address.</CardDescription>
@@ -95,7 +95,7 @@ export function AccountForms({ user }: { user: User }) {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-accent" aria-hidden="true" />
+              <KeyRound className="h-4 w-4 text-muted" aria-hidden="true" />
               <CardTitle className="text-base">Change Password</CardTitle>
             </div>
             <CardDescription>Choose a strong password with at least 8 characters.</CardDescription>
@@ -156,7 +156,7 @@ export function AccountForms({ user }: { user: User }) {
           <CardContent className="space-y-3 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-muted">User ID</span>
-              <span className="font-mono font-semibold text-foreground">#{user.id}</span>
+              <span className="font-semibold text-foreground tabular-nums">#{user.id}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted">Account status</span>
@@ -232,7 +232,7 @@ export function AccountForms({ user }: { user: User }) {
           )}
           <div>
             <FieldLabel htmlFor="delete-account-confirm">
-              Type <span className="font-mono font-semibold">{user.email}</span> to confirm
+              Type <span className="font-semibold tabular-nums">{user.email}</span> to confirm
             </FieldLabel>
             <Input
               id="delete-account-confirm"

@@ -15,13 +15,11 @@ export function ProgressBar({
       aria-valuenow={Math.round(clamped)}
       aria-valuemin={0}
       aria-valuemax={100}
-      className={`h-2.5 w-full overflow-hidden rounded-full bg-surface-muted ${className}`}
+      className={`h-1.5 w-full overflow-hidden rounded-full bg-surface-muted ${className}`}
     >
       <div
-        className={`h-full rounded-full transition-all duration-500 ${
-          achieved
-            ? "bg-gradient-to-r from-emerald-500 to-lime-400"
-            : "bg-gradient-to-r from-emerald-600 to-emerald-400"
+        className={`h-full rounded-full transition-[width] duration-700 ease-out ${
+          achieved ? "bg-accent" : "bg-foreground"
         }`}
         style={{ width: `${clamped}%` }}
       />

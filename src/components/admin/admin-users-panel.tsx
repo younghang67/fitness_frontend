@@ -29,9 +29,9 @@ function CreateUserModal({ open, onClose }: { open: boolean; onClose: () => void
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-create-user-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 p-4 backdrop-blur-sm"
     >
-      <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl">
+      <div className="w-full max-w-md animate-fade-up rounded-3xl border border-border bg-surface p-6 shadow-lift">
         <div className="flex items-center justify-between">
           <h2 id="admin-create-user-title" className="text-lg font-semibold text-foreground">
             Create User Account
@@ -161,7 +161,7 @@ export function AdminUsersPanel({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          Manage accounts returned by <code className="font-mono text-xs">/api/v1/users</code>.
+          Manage accounts returned by <code className="text-xs tabular-nums">/api/v1/users</code>.
           Admins can create, inspect, deactivate/reactivate, or delete other accounts.
         </p>
         <Button type="button" onClick={() => setCreateOpen(true)}>
@@ -186,7 +186,7 @@ export function AdminUsersPanel({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-border bg-surface-muted/70 text-xs text-muted uppercase">
+                <thead className="border-b border-border text-xs text-muted">
                   <tr>
                     <th className="px-5 py-3.5 font-semibold">User</th>
                     <th className="px-5 py-3.5 font-semibold">Role</th>
@@ -238,7 +238,7 @@ export function AdminUsersPanel({
                           {user.profile ? (
                             <div className="space-y-0.5 text-xs">
                               <Badge tone="sky">Profile Active</Badge>
-                              <p className="font-mono text-muted tabular-nums">
+                              <p className="text-muted tabular-nums">
                                 {formatNumber(user.profile.weight_kg, 1)} kg · BMI{" "}
                                 {formatNumber(user.profile.metrics.bmi, 1)}
                               </p>
@@ -250,7 +250,7 @@ export function AdminUsersPanel({
                         <td className="px-5 py-4">
                           <Link
                             href={`/admin/users/${user.id}#goals`}
-                            className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-foreground tabular-nums transition-colors hover:text-accent"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground tabular-nums transition-colors hover:text-accent"
                           >
                             <Target className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                             <span>{goalsCount}</span>

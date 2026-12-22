@@ -14,7 +14,9 @@ export function RegisterForm() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">Create your account</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+          Create your account
+        </h2>
         <p className="mt-1.5 text-sm text-muted">
           Get started with Kinetix to track your metrics and crush your fitness targets.
         </p>
@@ -95,7 +97,10 @@ export function RegisterForm() {
 
       <p className="text-center text-sm text-muted">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-accent hover:text-accent-strong">
+        <Link
+          href="/login"
+          className="font-medium text-foreground underline-offset-4 hover:underline"
+        >
           Sign in
         </Link>
       </p>

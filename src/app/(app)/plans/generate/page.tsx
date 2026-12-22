@@ -63,10 +63,8 @@ export default function GeneratePlanPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="font-mono text-xs font-semibold tracking-widest text-accent uppercase">
-          Nutrition &amp; Conditioning
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <p className="text-sm font-medium text-muted">Nutrition &amp; Conditioning</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Weight Loss Plan Generator
         </h1>
         <p className="mt-1 text-sm text-muted">

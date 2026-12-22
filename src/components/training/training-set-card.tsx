@@ -55,7 +55,7 @@ export function TrainingSetCard({
         <div className="space-y-3.5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-foreground">
                 <Dumbbell className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
@@ -89,7 +89,7 @@ export function TrainingSetCard({
             </div>
           </div>
 
-          <dl className="grid grid-cols-3 gap-2 rounded-xl bg-surface-muted p-3 text-center font-mono text-xs tabular-nums">
+          <dl className="grid grid-cols-3 gap-2 rounded-xl bg-surface-muted p-3 text-center text-xs tabular-nums">
             <div>
               <dt className="font-sans text-[11px] text-muted">Load &times; Reps</dt>
               <dd className="mt-0.5 font-semibold text-foreground">
@@ -119,7 +119,7 @@ export function TrainingSetCard({
               {formatDateTime(set.performed_at)} UTC
             </span>
             {set.rest_seconds !== null && (
-              <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+              <span className="inline-flex items-center gap-1 tabular-nums">
                 <Timer className="h-3.5 w-3.5" aria-hidden="true" />
                 Rest {formatRestDuration(set.rest_seconds)}
               </span>

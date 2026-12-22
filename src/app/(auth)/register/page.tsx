@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { RegisterForm } from "@/components/auth/register-form";
-import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata: Metadata = {
   title: "Create Account",
@@ -9,10 +8,10 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <Card className="shadow-sm">
-      <CardContent className="p-6 sm:p-8">
+    <div>
+      <div>
         <RegisterForm />
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
