@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Check, Dumbbell, Flame, RefreshCw, ShieldCheck } from "lucide-react";
 import { PublicHeader } from "@/components/layout/public-header";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { BodyFatCalculator } from "@/components/home/body-fat-calculator";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";

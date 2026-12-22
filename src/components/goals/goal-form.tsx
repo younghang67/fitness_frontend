@@ -7,11 +7,12 @@ import { Alert } from "@/components/ui/alert";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  DatePicker,
+  Dropdown,
   FieldError,
   FieldHint,
   FieldLabel,
   Input,
-  Select,
   Textarea,
 } from "@/components/ui/form-fields";
 import {
@@ -71,19 +72,18 @@ export function GoalForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <FieldLabel htmlFor="goal-type">Goal type</FieldLabel>
-              <Select
+              <Dropdown
                 id="goal-type"
                 name="type"
                 value={goalType}
-                onChange={(e) => handleTypeChange(e.target.value as GoalType)}
+                onChange={(val) => handleTypeChange(val as GoalType)}
+                options={GOAL_TYPE_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: option.label,
+                  description: option.description,
+                }))}
                 hasError={Boolean(state.errors?.type)}
-              >
-                {GOAL_TYPE_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
+              />
               <FieldError errors={state.errors?.type} />
             </div>
 
@@ -144,6 +144,7 @@ export function GoalForm({
                     ? `Defaults to ${profileWeightKg} kg`
                     : "e.g. 80"
                 }
+                suffix={unit}
                 required={isEditing || goalType === "personal_record" || !profileWeightKg}
                 hasError={Boolean(state.errors?.start_value)}
               />
@@ -168,6 +169,7 @@ export function GoalForm({
                 max="999999.99"
                 defaultValue={goal?.current_value ?? ""}
                 placeholder="Defaults to start value"
+                suffix={unit}
                 required={isEditing}
                 hasError={Boolean(state.errors?.current_value)}
               />
@@ -185,6 +187,7 @@ export function GoalForm({
                 max="999999.99"
                 defaultValue={goal?.target_value ?? ""}
                 placeholder={goalType === "weight" ? "e.g. 75" : "e.g. 100"}
+                suffix={unit}
                 required
                 hasError={Boolean(state.errors?.target_value)}
               />
@@ -196,66 +199,55 @@ export function GoalForm({
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <FieldLabel htmlFor="goal-unit">Unit</FieldLabel>
-              <Select
+              <Dropdown
                 id="goal-unit"
                 name="unit"
                 value={unit}
-                onChange={(e) => setUnit(e.target.value as MeasurementUnit)}
+                onChange={(val) => setUnit(val as MeasurementUnit)}
+                options={unitOptions}
                 required
                 hasError={Boolean(state.errors?.unit)}
-              >
-                {unitOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
+              />
               <FieldError errors={state.errors?.unit} />
             </div>
 
             <div>
               <FieldLabel htmlFor="goal-direction">Direction</FieldLabel>
-              <Select
+              <Dropdown
                 id="goal-direction"
                 name="direction"
                 defaultValue={goal?.direction ?? ""}
+                placeholder="Auto-infer from values"
                 required={isEditing}
+                options={
+                  isEditing
+                    ? GOAL_DIRECTION_OPTIONS
+                    : [{ value: "", label: "Auto-infer from values" }, ...GOAL_DIRECTION_OPTIONS]
+                }
                 hasError={Boolean(state.errors?.direction)}
-              >
-                {!isEditing && <option value="">Auto-infer from values</option>}
-                {GOAL_DIRECTION_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
+              />
               <FieldError errors={state.errors?.direction} />
             </div>
 
             <div>
               <FieldLabel htmlFor="goal-status">Status</FieldLabel>
-              <Select
+              <Dropdown
                 id="goal-status"
                 name="status"
                 defaultValue={goal?.status ?? "active"}
+                options={GOAL_STATUS_OPTIONS}
                 hasError={Boolean(state.errors?.status)}
-              >
-                {GOAL_STATUS_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
+              />
               <FieldError errors={state.errors?.status} />
             </div>
 
             <div>
               <FieldLabel htmlFor="goal-target-date">Target date (optional)</FieldLabel>
-              <Input
+              <DatePicker
                 id="goal-target-date"
                 name="target_date"
-                type="date"
                 defaultValue={goal?.target_date ?? ""}
+                placeholder="Pick target date"
                 hasError={Boolean(state.errors?.target_date)}
               />
               <FieldError errors={state.errors?.target_date} />

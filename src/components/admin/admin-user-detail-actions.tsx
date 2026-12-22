@@ -2,17 +2,20 @@
 
 import { useState, useTransition } from "react";
 import { Trash2, UserCheck, UserX } from "lucide-react";
-import {
-  adminActivateUserAction,
-  adminDeactivateUserAction,
-  adminDeleteUserAction,
-} from "@/actions/admin-users";
+import { adminActivateUserAction, adminDeactivateUserAction } from "@/actions/admin-users";
+import { AdminDeleteUserDialog } from "@/components/admin/admin-delete-user-dialog";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { ActionState, User } from "@/types/api";
 
-export function AdminUserDetailActions({ user }: { user: User }) {
+export function AdminUserDetailActions({
+  user,
+  currentUserEmail,
+}: {
+  user: User;
+  currentUserEmail: string;
+}) {
   const isActive = user.is_active !== false;
   const [deactivateOpen, setDeactivateOpen] = useState(false);
   const [activateOpen, setActivateOpen] = useState(false);
@@ -33,16 +36,6 @@ export function AdminUserDetailActions({ user }: { user: User }) {
       const result = await adminActivateUserAction(user.id);
       setState(result);
       setActivateOpen(false);
-    });
-  };
-
-  const handleDelete = () => {
-    startTransition(async () => {
-      const result = await adminDeleteUserAction(user.id, true);
-      if (result?.status === "error") {
-        setState(result);
-        setDeleteOpen(false);
-      }
     });
   };
 
@@ -104,15 +97,14 @@ export function AdminUserDetailActions({ user }: { user: User }) {
         onClose={() => setActivateOpen(false)}
       />
 
-      <ConfirmDialog
-        open={deleteOpen}
-        title={`Delete ${user.name}?`}
-        description="This revokes all Sanctum tokens for this user and permanently deletes their profile, goals, and weight training sets."
-        confirmLabel="Delete user"
-        pending={pending}
-        onConfirm={handleDelete}
-        onClose={() => setDeleteOpen(false)}
-      />
+      {deleteOpen && (
+        <AdminDeleteUserDialog
+          user={user}
+          adminEmail={currentUserEmail}
+          redirectAfter
+          onClose={() => setDeleteOpen(false)}
+        />
+      )}
     </div>
   );
 }

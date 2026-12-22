@@ -1,12 +1,18 @@
 import "server-only";
-import type { ApiResourceResponse, AuthResponse, User } from "@/types/api";
+import type { ApiResourceResponse, AuthResponse, OtpDispatchResponse, User } from "@/types/api";
 import { requestJson } from "./client";
+
+export interface RequestRegisterOtpPayload {
+  email: string;
+  name?: string;
+}
 
 export interface RegisterPayload {
   name: string;
   email: string;
   password: string;
   password_confirmation: string;
+  otp: string;
   device_name?: string;
 }
 
@@ -14,6 +20,15 @@ export interface LoginPayload {
   email: string;
   password: string;
   device_name?: string;
+}
+
+export async function requestRegisterOtp(
+  payload: RequestRegisterOtpPayload
+): Promise<OtpDispatchResponse> {
+  return requestJson<OtpDispatchResponse>("/auth/register/otp", {
+    method: "POST",
+    body: payload,
+  });
 }
 
 export async function registerUser(payload: RegisterPayload): Promise<AuthResponse> {

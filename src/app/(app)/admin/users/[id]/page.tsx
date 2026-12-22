@@ -258,7 +258,7 @@ async function AdminUserDetailContent({
 
           {isViewingAnotherMember && (
             <div className="mt-5 border-t border-border pt-4">
-              <AdminUserDetailActions user={targetUser} />
+              <AdminUserDetailActions user={targetUser} currentUserEmail={currentUser.email} />
             </div>
           )}
 
@@ -405,6 +405,30 @@ async function AdminUserDetailContent({
                       {formatExperienceLevel(profile.experience_level)}
                     </dd>
                   </div>
+                  {profile.neck_circumference !== null && (
+                    <div>
+                      <dt className="text-xs text-muted">Neck Circumference</dt>
+                      <dd className="mt-1 font-mono font-medium text-foreground tabular-nums">
+                        {formatNumber(profile.neck_circumference, 1)} cm
+                      </dd>
+                    </div>
+                  )}
+                  {profile.waist_circumference !== null && (
+                    <div>
+                      <dt className="text-xs text-muted">Waist Circumference</dt>
+                      <dd className="mt-1 font-mono font-medium text-foreground tabular-nums">
+                        {formatNumber(profile.waist_circumference, 1)} cm
+                      </dd>
+                    </div>
+                  )}
+                  {profile.hip_circumference !== null && (
+                    <div>
+                      <dt className="text-xs text-muted">Hip Circumference</dt>
+                      <dd className="mt-1 font-mono font-medium text-foreground tabular-nums">
+                        {formatNumber(profile.hip_circumference, 1)} cm
+                      </dd>
+                    </div>
+                  )}
                 </dl>
               </CardContent>
             </Card>

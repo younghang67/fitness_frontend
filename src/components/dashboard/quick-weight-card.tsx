@@ -40,6 +40,7 @@ export function QuickWeightCard({ currentWeightKg }: { currentWeightKg: number }
               min="20"
               max="500"
               defaultValue={currentWeightKg}
+              suffix="kg"
               required
               hasError={Boolean(state.errors?.weight_kg)}
             />

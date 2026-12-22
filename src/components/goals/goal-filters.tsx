@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { RotateCcw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/form-fields";
+import { Dropdown, Input } from "@/components/ui/form-fields";
 import { GOAL_STATUS_OPTIONS, GOAL_TYPE_OPTIONS } from "@/lib/constants";
 
 export function GoalFilters({
@@ -36,8 +36,11 @@ export function GoalFilters({
 
   const hasFilters = Boolean(type || status || exerciseName);
 
+  const formKey = `${type ?? ""}|${status ?? ""}|${exerciseName ?? ""}`;
+
   return (
     <form
+      key={formKey}
       onSubmit={handleSubmit}
       className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-12"
     >
@@ -45,28 +48,32 @@ export function GoalFilters({
         <label htmlFor="filter-type" className="sr-only">
           Goal type
         </label>
-        <Select id="filter-type" name="type" defaultValue={type ?? ""}>
-          <option value="">All goal types</option>
-          {GOAL_TYPE_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
+        <Dropdown
+          id="filter-type"
+          name="type"
+          defaultValue={type ?? ""}
+          placeholder="All goal types"
+          options={[
+            { value: "", label: "All goal types" },
+            ...GOAL_TYPE_OPTIONS.map((option) => ({
+              value: option.value,
+              label: option.label,
+            })),
+          ]}
+        />
       </div>
 
       <div className="sm:col-span-3">
         <label htmlFor="filter-status" className="sr-only">
           Goal status
         </label>
-        <Select id="filter-status" name="status" defaultValue={status ?? ""}>
-          <option value="">All statuses</option>
-          {GOAL_STATUS_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
+        <Dropdown
+          id="filter-status"
+          name="status"
+          defaultValue={status ?? ""}
+          placeholder="All statuses"
+          options={[{ value: "", label: "All statuses" }, ...GOAL_STATUS_OPTIONS]}
+        />
       </div>
 
       <div className="sm:col-span-4">

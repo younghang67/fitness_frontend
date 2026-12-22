@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { RotateCcw, Search } from "lucide-react";
 import { UserAutocompleteInput } from "@/components/admin/user-autocomplete-input";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/form-fields";
+import { Dropdown, Input } from "@/components/ui/form-fields";
 import { GOAL_STATUS_OPTIONS, GOAL_TYPE_OPTIONS } from "@/lib/constants";
 import type { UserAutocompleteItem } from "@/types/api";
 
@@ -96,8 +96,13 @@ export function AdminGoalFilters({
     (enableUserAutocomplete && (userId || userName)) || type || status || exerciseName
   );
 
+  const formKey = [userId ?? "", userName ?? "", type ?? "", status ?? "", exerciseName ?? ""].join(
+    "|"
+  );
+
   return (
     <form
+      key={formKey}
       onSubmit={handleSubmit}
       className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-12"
     >
@@ -122,28 +127,32 @@ export function AdminGoalFilters({
         <label htmlFor="admin-goal-type" className="sr-only">
           Goal type
         </label>
-        <Select id="admin-goal-type" name="type" defaultValue={type ?? ""}>
-          <option value="">All types</option>
-          {GOAL_TYPE_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
+        <Dropdown
+          id="admin-goal-type"
+          name="type"
+          defaultValue={type ?? ""}
+          placeholder="All types"
+          options={[
+            { value: "", label: "All types" },
+            ...GOAL_TYPE_OPTIONS.map((option) => ({
+              value: option.value,
+              label: option.label,
+            })),
+          ]}
+        />
       </div>
 
       <div className={enableUserAutocomplete ? "sm:col-span-2" : "sm:col-span-3"}>
         <label htmlFor="admin-goal-status" className="sr-only">
           Goal status
         </label>
-        <Select id="admin-goal-status" name="status" defaultValue={status ?? ""}>
-          <option value="">All statuses</option>
-          {GOAL_STATUS_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
+        <Dropdown
+          id="admin-goal-status"
+          name="status"
+          defaultValue={status ?? ""}
+          placeholder="All statuses"
+          options={[{ value: "", label: "All statuses" }, ...GOAL_STATUS_OPTIONS]}
+        />
       </div>
 
       <div className={enableUserAutocomplete ? "sm:col-span-3" : "sm:col-span-4"}>

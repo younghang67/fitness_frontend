@@ -129,6 +129,30 @@ async function ProfileContent() {
                     : "Not set"}
                 </span>
               </div>
+              {profile.neck_circumference !== null && (
+                <div>
+                  <span className="text-muted">Neck:</span>{" "}
+                  <span className="font-mono font-medium text-foreground tabular-nums">
+                    {formatNumber(profile.neck_circumference, 1)} cm
+                  </span>
+                </div>
+              )}
+              {profile.waist_circumference !== null && (
+                <div>
+                  <span className="text-muted">Waist:</span>{" "}
+                  <span className="font-mono font-medium text-foreground tabular-nums">
+                    {formatNumber(profile.waist_circumference, 1)} cm
+                  </span>
+                </div>
+              )}
+              {profile.gender === "female" && profile.hip_circumference !== null && (
+                <div>
+                  <span className="text-muted">Hip:</span>{" "}
+                  <span className="font-mono font-medium text-foreground tabular-nums">
+                    {formatNumber(profile.hip_circumference, 1)} cm
+                  </span>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>

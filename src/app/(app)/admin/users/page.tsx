@@ -85,7 +85,11 @@ async function AdminUsersContent({
     <div className="space-y-5">
       <AdminUserFilters role={role} status={status} search={search} />
 
-      <AdminUsersPanel users={response.data} currentUserId={user.id} />
+      <AdminUsersPanel
+        users={response.data}
+        currentUserId={user.id}
+        currentUserEmail={user.email}
+      />
 
       <div className="flex items-center justify-between text-xs text-muted">
         <span>

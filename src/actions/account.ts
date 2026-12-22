@@ -3,10 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fetchCurrentUser } from "@/lib/api/auth";
-import { deleteUser, updateUser } from "@/lib/api/users";
+import { deleteUser, requestDeleteUserOtp, updateUser } from "@/lib/api/users";
 import { clearSessionToken } from "@/lib/session";
-import type { ActionState } from "@/types/api";
+import type { ActionState, OtpActionState } from "@/types/api";
 import { getStringField, handleActionApiError, requireActionToken } from "./helpers";
+
+const OTP_REGEX = /^\d{6}$/;
 
 export async function updateAccountIdentityAction(
   _prevState: ActionState,
@@ -91,25 +93,54 @@ export async function updateAccountPasswordAction(
   };
 }
 
+export async function requestOwnAccountDeleteOtpAction(): Promise<OtpActionState> {
+  const token = await requireActionToken();
+
+  try {
+    const currentUser = await fetchCurrentUser(token);
+    const response = await requestDeleteUserOtp(token, currentUser.id);
+    return {
+      status: "success",
+      message: response.message,
+      otp: response.data,
+      timestamp: Date.now(),
+    };
+  } catch (error) {
+    return handleActionApiError(error);
+  }
+}
+
 export async function deleteOwnAccountAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
   const token = await requireActionToken();
   const confirmation = getStringField(formData, "confirmation");
+  const otp = getStringField(formData, "otp");
 
   try {
     const currentUser = await fetchCurrentUser(token);
+    const errors: Record<string, string[]> = {};
+
     if (confirmation.toLowerCase() !== currentUser.email.toLowerCase()) {
+      errors.confirmation = ["Email confirmation does not match your account email."];
+    }
+    if (!OTP_REGEX.test(otp)) {
+      errors.otp = ["Enter the 6-digit verification code sent to your email."];
+    }
+
+    if (Object.keys(errors).length > 0) {
       return {
         status: "error",
-        message: `Type "${currentUser.email}" to confirm permanent account deletion.`,
-        errors: { confirmation: ["Email confirmation does not match your account email."] },
+        message: errors.confirmation
+          ? `Type "${currentUser.email}" and enter your 6-digit verification code to confirm deletion.`
+          : "Enter the 6-digit verification code sent to your email.",
+        errors,
         timestamp: Date.now(),
       };
     }
 
-    await deleteUser(token, currentUser.id);
+    await deleteUser(token, currentUser.id, otp);
     await clearSessionToken();
   } catch (error) {
     return handleActionApiError(error);
