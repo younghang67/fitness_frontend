@@ -161,20 +161,20 @@ export function TrainingSetForm({
 
           {/* Live Computed Metrics Preview */}
           <div className="rounded-2xl border border-border bg-surface-muted/60 p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-muted uppercase">
+            <div className="flex items-center gap-2 text-sm text-muted">
               <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span>Live Metrics Preview</span>
             </div>
-            <dl className="mt-3 grid grid-cols-2 gap-4 font-mono tabular-nums">
+            <dl className="mt-3 grid grid-cols-2 gap-4 tabular-nums">
               <div>
                 <dt className="font-sans text-xs text-muted">Set Volume (weight &times; reps)</dt>
-                <dd className="mt-0.5 text-lg font-bold text-foreground">
+                <dd className="mt-0.5 text-lg font-semibold tracking-tight text-foreground">
                   {formatNumber(preview.volume)} {weightUnit}
                 </dd>
               </div>
               <div>
                 <dt className="font-sans text-xs text-muted">Estimated 1RM (Epley)</dt>
-                <dd className="mt-0.5 text-lg font-bold text-accent">
+                <dd className="mt-0.5 text-lg font-semibold tracking-tight text-accent">
                   {preview.estimated_one_rep_max !== null
                     ? `${formatNumber(preview.estimated_one_rep_max)} ${weightUnit}`
                     : "—"}

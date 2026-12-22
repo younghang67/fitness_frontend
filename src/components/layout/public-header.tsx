@@ -47,31 +47,19 @@ function HeaderAuthFallback() {
 
 export function PublicHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-border/80 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/75 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
         <BrandLogo href="/" />
-        <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
           <a
             href="#features"
-            className="text-sm font-medium text-muted transition-colors hover:text-foreground"
+            className="text-sm text-muted transition-colors hover:text-foreground"
           >
             Features
           </a>
           <a
-            href="#metrics"
-            className="text-sm font-medium text-muted transition-colors hover:text-foreground"
-          >
-            Metrics Engine
-          </a>
-          <a
-            href="#calculator"
-            className="text-sm font-medium text-muted transition-colors hover:text-foreground"
-          >
-            Body Fat Calculator
-          </a>
-          <a
             href="#how-it-works"
-            className="text-sm font-medium text-muted transition-colors hover:text-foreground"
+            className="text-sm text-muted transition-colors hover:text-foreground"
           >
             How It Works
           </a>

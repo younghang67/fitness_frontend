@@ -16,9 +16,7 @@ async function AdminConsoleBar() {
           <Shield className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
-          <p className="font-mono text-[11px] font-semibold tracking-widest text-amber-700 uppercase dark:text-amber-300">
-            Admin Console
-          </p>
+          <p className="text-xs font-medium text-amber-700 dark:text-amber-300">Admin Console</p>
           <p className="text-xs text-muted">Organization-wide accounts, profiles, and goals</p>
         </div>
       </div>

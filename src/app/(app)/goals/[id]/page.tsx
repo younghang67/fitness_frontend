@@ -83,7 +83,7 @@ async function GoalDetailContent({ params }: Pick<PageProps<"/goals/[id]">, "par
         <CardContent className="space-y-5 p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-foreground">
                 {goal.type === "weight" ? (
                   <Scale className="h-5 w-5" aria-hidden="true" />
                 ) : (
@@ -92,7 +92,7 @@ async function GoalDetailContent({ params }: Pick<PageProps<"/goals/[id]">, "par
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                  <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                     {goal.title}
                   </h1>
                   <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
@@ -106,7 +106,7 @@ async function GoalDetailContent({ params }: Pick<PageProps<"/goals/[id]">, "par
             </div>
 
             <div className="text-right">
-              <p className="font-mono text-3xl font-bold text-foreground tabular-nums">
+              <p className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">
                 {formatNumber(goal.progress.progress_percentage, 1)}%
               </p>
               <p className="text-xs text-muted">Completion</p>
@@ -122,25 +122,25 @@ async function GoalDetailContent({ params }: Pick<PageProps<"/goals/[id]">, "par
           <dl className="grid gap-3 sm:grid-cols-4">
             <div className="rounded-xl bg-surface-muted p-3.5">
               <dt className="text-xs text-muted">Start</dt>
-              <dd className="mt-1 font-mono text-lg font-bold text-foreground tabular-nums">
+              <dd className="mt-1 text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {formatGoalValue(goal.start_value, goal.unit)}
               </dd>
             </div>
             <div className="rounded-xl bg-surface-muted p-3.5">
               <dt className="text-xs text-muted">Current</dt>
-              <dd className="mt-1 font-mono text-lg font-bold text-accent tabular-nums">
+              <dd className="mt-1 text-lg font-semibold tracking-tight text-accent tabular-nums">
                 {formatGoalValue(goal.current_value, goal.unit)}
               </dd>
             </div>
             <div className="rounded-xl bg-surface-muted p-3.5">
               <dt className="text-xs text-muted">Target</dt>
-              <dd className="mt-1 font-mono text-lg font-bold text-foreground tabular-nums">
+              <dd className="mt-1 text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {formatGoalValue(goal.target_value, goal.unit)}
               </dd>
             </div>
             <div className="rounded-xl bg-surface-muted p-3.5">
               <dt className="text-xs text-muted">Remaining</dt>
-              <dd className="mt-1 font-mono text-lg font-bold text-foreground tabular-nums">
+              <dd className="mt-1 text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {formatGoalValue(goal.progress.remaining_value, goal.unit)}
               </dd>
             </div>
@@ -192,7 +192,7 @@ async function GoalDetailContent({ params }: Pick<PageProps<"/goals/[id]">, "par
               <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <dt className="text-xs text-muted">Goal ID</dt>
-                  <dd className="mt-1 font-mono font-semibold text-foreground">#{goal.id}</dd>
+                  <dd className="mt-1 font-semibold text-foreground tabular-nums">#{goal.id}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-muted">Direction</dt>
@@ -200,7 +200,7 @@ async function GoalDetailContent({ params }: Pick<PageProps<"/goals/[id]">, "par
                 </div>
                 <div>
                   <dt className="text-xs text-muted">Measurement Unit</dt>
-                  <dd className="mt-1 font-mono font-medium text-foreground">{goal.unit}</dd>
+                  <dd className="mt-1 font-medium text-foreground tabular-nums">{goal.unit}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-muted">Last Updated</dt>
@@ -212,7 +212,7 @@ async function GoalDetailContent({ params }: Pick<PageProps<"/goals/[id]">, "par
 
               {goal.notes && (
                 <div className="rounded-xl border border-border bg-surface-muted/40 p-3.5 text-sm text-foreground">
-                  <p className="text-xs font-semibold text-muted uppercase">Notes</p>
+                  <p className="text-sm text-muted">Notes</p>
                   <p className="mt-1 whitespace-pre-wrap">{goal.notes}</p>
                 </div>
               )}

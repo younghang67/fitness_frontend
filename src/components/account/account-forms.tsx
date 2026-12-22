@@ -215,7 +215,7 @@ export function AccountForms({ user }: { user: User }) {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <UserIcon className="h-4 w-4 text-accent" aria-hidden="true" />
+              <UserIcon className="h-4 w-4 text-muted" aria-hidden="true" />
               <CardTitle className="text-base">Account Identity</CardTitle>
             </div>
             <CardDescription>Update your display name and login email address.</CardDescription>
@@ -270,7 +270,7 @@ export function AccountForms({ user }: { user: User }) {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-accent" aria-hidden="true" />
+              <KeyRound className="h-4 w-4 text-muted" aria-hidden="true" />
               <CardTitle className="text-base">Change Password</CardTitle>
             </div>
             <CardDescription>Choose a strong password with at least 8 characters.</CardDescription>
@@ -333,7 +333,7 @@ export function AccountForms({ user }: { user: User }) {
           <CardContent className="space-y-3 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-muted">User ID</span>
-              <span className="font-mono font-semibold text-foreground">#{user.id}</span>
+              <span className="font-semibold text-foreground tabular-nums">#{user.id}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted">Account status</span>
@@ -398,9 +398,46 @@ export function AccountForms({ user }: { user: User }) {
         </Card>
       </div>
 
-      {deleteDialogOpen && (
-        <DeleteOwnAccountDialog user={user} onClose={() => setDeleteDialogOpen(false)} />
-      )}
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        title="Permanently delete your account?"
+        description="This action cannot be undone. All tokens, profile metrics, goals, and weight training sets will be deleted."
+        onClose={() => setDeleteDialogOpen(false)}
+      >
+        <form action={deleteAction} className="space-y-4">
+          {deleteState.status === "error" && deleteState.message && (
+            <Alert tone="error">{deleteState.message}</Alert>
+          )}
+          <div>
+            <FieldLabel htmlFor="delete-account-confirm">
+              Type <span className="font-semibold tabular-nums">{user.email}</span> to confirm
+            </FieldLabel>
+            <Input
+              id="delete-account-confirm"
+              name="confirmation"
+              type="email"
+              required
+              placeholder={user.email}
+              hasError={Boolean(deleteState.errors?.confirmation)}
+            />
+            <FieldHint>Case-insensitive match against your current account email.</FieldHint>
+            <FieldError errors={deleteState.errors?.confirmation} />
+          </div>
+          <div className="flex justify-end gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDeleteDialogOpen(false)}
+              disabled={deletePending}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" variant="danger" loading={deletePending}>
+              {deletePending ? "Deleting..." : "Confirm deletion"}
+            </Button>
+          </div>
+        </form>
+      </ConfirmDialog>
     </div>
   );
 }

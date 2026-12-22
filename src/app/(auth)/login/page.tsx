@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { LoginForm } from "@/components/auth/login-form";
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
@@ -20,8 +19,8 @@ async function LoginContent({ searchParams }: Pick<PageProps<"/login">, "searchP
 
 export default function LoginPage(props: PageProps<"/login">) {
   return (
-    <Card className="shadow-sm">
-      <CardContent className="p-6 sm:p-8">
+    <div>
+      <div>
         <Suspense
           fallback={
             <div className="space-y-4">
@@ -35,7 +34,7 @@ export default function LoginPage(props: PageProps<"/login">) {
         >
           <LoginContent searchParams={props.searchParams} />
         </Suspense>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

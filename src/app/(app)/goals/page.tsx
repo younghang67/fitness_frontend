@@ -156,10 +156,8 @@ export default function GoalsPage(props: PageProps<"/goals">) {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-xs font-semibold tracking-widest text-accent uppercase">
-            Targets &amp; Progression
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <p className="text-sm font-medium text-muted">Targets &amp; Progression</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Goals &amp; Personal Records
           </h1>
           <p className="mt-1 text-sm text-muted">

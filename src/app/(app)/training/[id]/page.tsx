@@ -84,12 +84,12 @@ async function TrainingSetDetailContent({ params }: Pick<PageProps<"/training/[i
         <CardContent className="space-y-5 p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-foreground">
                 <Dumbbell className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                  <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                     {trainingSet.exercise_name}
                   </h1>
                   <Badge tone="slate">Set #{trainingSet.set_number}</Badge>
@@ -103,7 +103,7 @@ async function TrainingSetDetailContent({ params }: Pick<PageProps<"/training/[i
             </div>
 
             <div className="text-right">
-              <p className="font-mono text-3xl font-bold text-accent tabular-nums">
+              <p className="text-3xl font-semibold tracking-tight text-accent tabular-nums">
                 {formatNumber(trainingSet.metrics.volume)}{" "}
                 <span className="text-base font-normal text-muted">{trainingSet.weight_unit}</span>
               </p>
@@ -114,19 +114,19 @@ async function TrainingSetDetailContent({ params }: Pick<PageProps<"/training/[i
           <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl bg-surface-muted p-3.5">
               <dt className="text-xs text-muted">Load</dt>
-              <dd className="mt-1 font-mono text-lg font-bold text-foreground tabular-nums">
+              <dd className="mt-1 text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {formatWeightLoad(trainingSet.weight, trainingSet.weight_unit)}
               </dd>
             </div>
             <div className="rounded-xl bg-surface-muted p-3.5">
               <dt className="text-xs text-muted">Repetitions</dt>
-              <dd className="mt-1 font-mono text-lg font-bold text-foreground tabular-nums">
+              <dd className="mt-1 text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {formatNumber(trainingSet.reps, 0)} reps
               </dd>
             </div>
             <div className="rounded-xl bg-surface-muted p-3.5">
               <dt className="text-xs text-muted">Estimated 1RM (Epley)</dt>
-              <dd className="mt-1 font-mono text-lg font-bold text-accent tabular-nums">
+              <dd className="mt-1 text-lg font-semibold tracking-tight text-accent tabular-nums">
                 {trainingSet.metrics.estimated_one_rep_max !== null
                   ? `${formatNumber(trainingSet.metrics.estimated_one_rep_max)} ${trainingSet.weight_unit}`
                   : "—"}
@@ -134,7 +134,7 @@ async function TrainingSetDetailContent({ params }: Pick<PageProps<"/training/[i
             </div>
             <div className="rounded-xl bg-surface-muted p-3.5">
               <dt className="text-xs text-muted">Rest Interval</dt>
-              <dd className="mt-1 font-mono text-lg font-bold text-foreground tabular-nums">
+              <dd className="mt-1 text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {formatRestDuration(trainingSet.rest_seconds)}
               </dd>
             </div>
@@ -157,7 +157,7 @@ async function TrainingSetDetailContent({ params }: Pick<PageProps<"/training/[i
 
           {trainingSet.notes && (
             <div className="rounded-xl border border-border bg-surface-muted/40 p-3.5 text-sm text-foreground">
-              <p className="text-xs font-semibold text-muted uppercase">Session Notes</p>
+              <p className="text-sm text-muted">Session Notes</p>
               <p className="mt-1 whitespace-pre-wrap">{trainingSet.notes}</p>
             </div>
           )}
@@ -180,19 +180,19 @@ async function TrainingSetDetailContent({ params }: Pick<PageProps<"/training/[i
               <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <dt className="text-xs text-muted">Set ID</dt>
-                  <dd className="mt-1 font-mono font-semibold text-foreground">
+                  <dd className="mt-1 font-semibold text-foreground tabular-nums">
                     #{trainingSet.id}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-xs text-muted">Set Number</dt>
-                  <dd className="mt-1 font-mono font-medium text-foreground">
+                  <dd className="mt-1 font-medium text-foreground tabular-nums">
                     #{trainingSet.set_number}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-xs text-muted">RPE</dt>
-                  <dd className="mt-1 font-mono font-medium text-foreground">
+                  <dd className="mt-1 font-medium text-foreground tabular-nums">
                     {trainingSet.rpe !== null ? formatNumber(trainingSet.rpe, 1) : "—"}
                   </dd>
                 </div>

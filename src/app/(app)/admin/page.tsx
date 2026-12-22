@@ -106,10 +106,10 @@ async function AdminOverviewContent() {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted uppercase">Total Accounts</span>
-              <Users className="h-4 w-4 text-accent" aria-hidden="true" />
+              <span className="text-sm text-muted">Total Accounts</span>
+              <Users className="h-4 w-4 text-muted" aria-hidden="true" />
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+            <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
               {formatNumber(totalUsers, 0)}
             </p>
             <p className="mt-1 text-xs text-muted">
@@ -122,10 +122,10 @@ async function AdminOverviewContent() {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted uppercase">All Goals</span>
-              <Target className="h-4 w-4 text-accent" aria-hidden="true" />
+              <span className="text-sm text-muted">All Goals</span>
+              <Target className="h-4 w-4 text-muted" aria-hidden="true" />
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+            <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
               {formatNumber(totalGoals, 0)}
             </p>
             <p className="mt-1 text-xs text-muted">Tracked across all users</p>
@@ -135,10 +135,10 @@ async function AdminOverviewContent() {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted uppercase">Active Goals</span>
+              <span className="text-sm text-muted">Active Goals</span>
               <Activity className="h-4 w-4 text-sky-500" aria-hidden="true" />
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+            <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
               {formatNumber(activeGoalsCount, 0)}
             </p>
             <p className="mt-1 text-xs text-muted">Currently in progress</p>
@@ -148,10 +148,10 @@ async function AdminOverviewContent() {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted uppercase">Achieved Goals</span>
-              <Award className="h-4 w-4 text-accent" aria-hidden="true" />
+              <span className="text-sm text-muted">Achieved Goals</span>
+              <Award className="h-4 w-4 text-muted" aria-hidden="true" />
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold text-accent tabular-nums">
+            <p className="mt-2 text-2xl font-semibold tracking-tight text-accent tabular-nums">
               {formatNumber(achievedGoalsCount, 0)}
             </p>
             <p className="mt-1 text-xs text-muted">
@@ -165,10 +165,10 @@ async function AdminOverviewContent() {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted uppercase">Training Sets</span>
-              <Dumbbell className="h-4 w-4 text-accent" aria-hidden="true" />
+              <span className="text-sm text-muted">Training Sets</span>
+              <Dumbbell className="h-4 w-4 text-muted" aria-hidden="true" />
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+            <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
               {formatNumber(totalSets, 0)}
             </p>
             <p className="mt-1 text-xs text-muted">Logged across all members</p>
@@ -229,7 +229,7 @@ async function AdminOverviewContent() {
                       <div className="flex items-center gap-3">
                         <div className="text-right text-xs">
                           {account.profile ? (
-                            <p className="font-mono font-medium text-foreground tabular-nums">
+                            <p className="font-medium text-foreground tabular-nums">
                               {formatNumber(account.profile.weight_kg, 1)} kg · BMI{" "}
                               {formatNumber(account.profile.metrics.bmi, 1)}
                             </p>
@@ -313,7 +313,7 @@ async function AdminOverviewContent() {
                         className="mt-2"
                       />
 
-                      <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] text-muted tabular-nums">
+                      <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted tabular-nums">
                         <span>
                           {formatGoalValue(goal.current_value, goal.unit)} /{" "}
                           {formatGoalValue(goal.target_value, goal.unit)}
@@ -391,7 +391,7 @@ async function AdminOverviewContent() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4 text-right font-mono text-xs tabular-nums">
+                    <div className="flex items-center gap-4 text-right text-xs tabular-nums">
                       <div>
                         <p className="font-semibold text-foreground">
                           {formatWeightLoad(set.weight, set.weight_unit)} &times; {set.reps}
@@ -422,7 +422,7 @@ async function AdminOverviewContent() {
       <Card className="bg-surface-muted/40">
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-foreground">
               <Shield className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
@@ -467,7 +467,7 @@ export default function AdminOverviewPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Admin Overview
         </h1>
         <p className="mt-1 text-sm text-muted">

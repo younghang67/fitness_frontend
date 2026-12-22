@@ -1,32 +1,47 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens — a calm, neutral (zinc) base with one fresh accent.
+ * Primary actions use ink (foreground) for a clean, modern contrast;
+ * the accent is reserved for progress, active state and highlights.
+ */
 :root {
-  --background: #f8fafc;
+  --background: #fafafa;
   --surface: #ffffff;
-  --surface-muted: #f1f5f9;
-  --foreground: #0f172a;
-  --muted: #475569;
-  --border: #e2e8f0;
-  --accent: #059669;
-  --accent-strong: #047857;
-  --accent-soft: #ecfdf5;
+  --surface-muted: #f4f4f5;
+  --foreground: #09090b;
+  --muted: #71717a;
+  --border: #e9e9ec;
+  --border-strong: #d4d4d8;
+  --accent: #16a34a;
+  --accent-strong: #15803d;
+  --accent-soft: #f0fdf4;
   --accent-foreground: #ffffff;
   --highlight: #84cc16;
+  --ink: #09090b;
+  --ink-foreground: #fafafa;
+  --ink-hover: #27272a;
+  --shadow-color: 240 6% 10%;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #090d16;
-    --surface: #111827;
-    --surface-muted: #1e293b;
-    --foreground: #f8fafc;
-    --muted: #94a3b8;
-    --border: #1f2937;
-    --accent: #10b981;
-    --accent-strong: #34d399;
-    --accent-soft: rgba(16, 185, 129, 0.14);
-    --accent-foreground: #03150e;
-    --highlight: #a3e635;
+    --background: #09090b;
+    --surface: #111113;
+    --surface-muted: #1c1c1f;
+    --foreground: #fafafa;
+    --muted: #a1a1aa;
+    --border: #232327;
+    --border-strong: #34343a;
+    --accent: #4ade80;
+    --accent-strong: #86efac;
+    --accent-soft: rgba(74, 222, 128, 0.1);
+    --accent-foreground: #052e16;
+    --highlight: #bef264;
+    --ink: #fafafa;
+    --ink-foreground: #09090b;
+    --ink-hover: #e4e4e7;
+    --shadow-color: 0 0% 0%;
   }
 }
 
@@ -37,13 +52,32 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
   --color-highlight: var(--highlight);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-hover: var(--ink-hover);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --shadow-soft:
+    0 1px 2px hsl(var(--shadow-color) / 0.04), 0 4px 16px -4px hsl(var(--shadow-color) / 0.06);
+  --shadow-lift:
+    0 1px 2px hsl(var(--shadow-color) / 0.05), 0 12px 32px -8px hsl(var(--shadow-color) / 0.12);
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 html {
@@ -54,36 +88,27 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
 }
 
-/* Custom architectural grid & ambient glow for hero and auth headers */
-.bg-athletic-grid {
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--border) 55%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--border) 55%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 40px 40px;
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-.hero-glow {
-  background:
-    radial-gradient(
-      600px circle at 18% 12%,
-      color-mix(in srgb, var(--accent) 18%, transparent),
-      transparent 65%
-    ),
-    radial-gradient(
-      500px circle at 84% 22%,
-      color-mix(in srgb, var(--highlight) 14%, transparent),
-      transparent 60%
-    );
+::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Remove native search cancel icon so our custom Input clear button renders cleanly */

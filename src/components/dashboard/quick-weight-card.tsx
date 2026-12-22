@@ -16,7 +16,7 @@ export function QuickWeightCard({ currentWeightKg }: { currentWeightKg: number }
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Scale className="h-4 w-4 text-accent" aria-hidden="true" />
+          <Scale className="h-4 w-4 text-muted" aria-hidden="true" />
           <CardTitle className="text-base">Quick Weight Check-In</CardTitle>
         </div>
         <CardDescription>

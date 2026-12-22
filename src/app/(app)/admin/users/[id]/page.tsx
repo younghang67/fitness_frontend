@@ -214,12 +214,12 @@ async function AdminUserDetailContent({
         <CardContent className="p-6">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-base font-bold text-accent">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-base font-semibold text-ink-foreground">
                 {initials || "U"}
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                  <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                     {targetUser.name}
                   </h1>
                   <Badge tone={roleMeta.tone}>{roleMeta.label}</Badge>
@@ -265,19 +265,15 @@ async function AdminUserDetailContent({
           <dl className="mt-6 grid gap-3 border-t border-border pt-5 text-sm sm:grid-cols-2 lg:grid-cols-5">
             <div className="rounded-xl bg-surface-muted px-4 py-3">
               <dt className="text-xs text-muted">Account ID</dt>
-              <dd className="mt-1 font-mono font-semibold text-foreground">#{targetUser.id}</dd>
+              <dd className="mt-1 font-semibold text-foreground tabular-nums">#{targetUser.id}</dd>
             </div>
             <div className="rounded-xl bg-surface-muted px-4 py-3">
               <dt className="text-xs text-muted">Total Goals</dt>
-              <dd className="mt-1 font-mono font-semibold text-foreground tabular-nums">
-                {totalGoalsCount}
-              </dd>
+              <dd className="mt-1 font-semibold text-foreground tabular-nums">{totalGoalsCount}</dd>
             </div>
             <div className="rounded-xl bg-surface-muted px-4 py-3">
               <dt className="text-xs text-muted">Training Sets</dt>
-              <dd className="mt-1 font-mono font-semibold text-foreground tabular-nums">
-                {setsMeta.total}
-              </dd>
+              <dd className="mt-1 font-semibold text-foreground tabular-nums">{setsMeta.total}</dd>
             </div>
             <div className="rounded-xl bg-surface-muted px-4 py-3">
               <dt className="text-xs text-muted">Email Status</dt>
@@ -298,12 +294,12 @@ async function AdminUserDetailContent({
       {/* Fitness Profile & Computed Metrics */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-lg font-bold tracking-tight text-foreground">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
             Fitness Profile &amp; Metrics
           </h2>
           <p className="text-xs text-muted">
             Read-only biometric snapshot from{" "}
-            <code className="font-mono">/api/v1/users/{targetUser.id}/profile</code>.
+            <code className="tabular-nums">/api/v1/users/{targetUser.id}/profile</code>.
           </p>
         </div>
 
@@ -313,10 +309,10 @@ async function AdminUserDetailContent({
               <Card>
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-muted uppercase">Body Weight</span>
-                    <Scale className="h-4 w-4 text-accent" aria-hidden="true" />
+                    <span className="text-sm text-muted">Body Weight</span>
+                    <Scale className="h-4 w-4 text-muted" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+                  <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                     {formatNumber(profile.weight_kg, 1)}{" "}
                     <span className="text-sm font-normal text-muted">kg</span>
                   </p>
@@ -329,11 +325,11 @@ async function AdminUserDetailContent({
               <Card>
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-muted uppercase">BMI</span>
-                    <Gauge className="h-4 w-4 text-accent" aria-hidden="true" />
+                    <span className="text-sm text-muted">BMI</span>
+                    <Gauge className="h-4 w-4 text-muted" aria-hidden="true" />
                   </div>
                   <div className="mt-2 flex items-baseline gap-2.5">
-                    <p className="font-mono text-2xl font-bold text-foreground tabular-nums">
+                    <p className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                       {formatNumber(profile.metrics.bmi, 2)}
                     </p>
                     {bmiMeta && <Badge tone={bmiMeta.tone}>{bmiMeta.label}</Badge>}
@@ -349,10 +345,10 @@ async function AdminUserDetailContent({
               <Card>
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-muted uppercase">BMR</span>
-                    <Flame className="h-4 w-4 text-accent" aria-hidden="true" />
+                    <span className="text-sm text-muted">BMR</span>
+                    <Flame className="h-4 w-4 text-muted" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+                  <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                     {formatNumber(profile.metrics.bmr, 0)}{" "}
                     <span className="text-sm font-normal text-muted">kcal</span>
                   </p>
@@ -363,10 +359,10 @@ async function AdminUserDetailContent({
               <Card>
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-muted uppercase">TDEE</span>
-                    <TrendingUp className="h-4 w-4 text-accent" aria-hidden="true" />
+                    <span className="text-sm text-muted">TDEE</span>
+                    <TrendingUp className="h-4 w-4 text-muted" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+                  <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                     {formatNumber(profile.metrics.tdee, 0)}{" "}
                     <span className="text-sm font-normal text-muted">kcal</span>
                   </p>
@@ -456,12 +452,12 @@ async function AdminUserDetailContent({
       <section id="goals" className="scroll-mt-6 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">Member Goals</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-foreground">Member Goals</h2>
             <p className="text-xs text-muted">
               Showing <strong className="text-foreground">{goals.length}</strong> of{" "}
               <strong className="text-foreground">{total}</strong> matching goal
               {total === 1 ? "" : "s"} from{" "}
-              <code className="font-mono">/api/v1/users/{targetUser.id}/goals</code>.
+              <code className="tabular-nums">/api/v1/users/{targetUser.id}/goals</code>.
             </p>
           </div>
           {last_page > 1 && (
@@ -567,14 +563,17 @@ async function AdminUserDetailContent({
       <section id="training-sets" className="scroll-mt-6 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">
+            <h2 className="text-lg font-semibold tracking-tight text-foreground">
               Member Weight Training Sets
             </h2>
             <p className="text-xs text-muted">
               Showing <strong className="text-foreground">{trainingSets.length}</strong> of{" "}
               <strong className="text-foreground">{setsMeta.total}</strong> matching set
               {setsMeta.total === 1 ? "" : "s"} from{" "}
-              <code className="font-mono">/api/v1/users/{targetUser.id}/weight-training-sets</code>.
+              <code className="tabular-nums">
+                /api/v1/users/{targetUser.id}/weight-training-sets
+              </code>
+              .
             </p>
           </div>
           {setsMeta.last_page > 1 && (

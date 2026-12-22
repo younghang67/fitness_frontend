@@ -117,30 +117,8 @@ export function RegisterForm() {
   return (
     <div className="space-y-6">
       <div>
-        <div className="mb-3 flex items-center gap-2 text-xs font-medium">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 ${
-              step === "details"
-                ? "bg-accent-soft font-semibold text-accent"
-                : "bg-surface-muted text-muted"
-            }`}
-          >
-            1. Account details
-          </span>
-          <span className="text-muted">/</span>
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 ${
-              step === "verify"
-                ? "bg-accent-soft font-semibold text-accent"
-                : "bg-surface-muted text-muted"
-            }`}
-          >
-            2. Email verification
-          </span>
-        </div>
-
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">
-          {step === "details" ? "Create your account" : "Verify your email"}
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+          Create your account
         </h2>
         <p className="mt-1.5 text-sm text-muted">
           {step === "details"
@@ -348,7 +326,10 @@ export function RegisterForm() {
 
       <p className="text-center text-sm text-muted">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-accent hover:text-accent-strong">
+        <Link
+          href="/login"
+          className="font-medium text-foreground underline-offset-4 hover:underline"
+        >
           Sign in
         </Link>
       </p>

@@ -66,10 +66,8 @@ async function DashboardContent() {
       {/* Greeting Row */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-xs font-semibold tracking-widest text-accent uppercase">
-            Performance Overview
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <p className="text-sm font-medium text-muted">Performance Overview</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Welcome back, {user.name}
           </h1>
           <p className="mt-1 text-sm text-muted">
@@ -97,10 +95,10 @@ async function DashboardContent() {
           <Card>
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-muted uppercase">Body Weight</span>
-                <Scale className="h-4 w-4 text-accent" aria-hidden="true" />
+                <span className="text-sm text-muted">Body Weight</span>
+                <Scale className="h-4 w-4 text-muted" aria-hidden="true" />
               </div>
-              <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+              <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                 {formatNumber(profile.weight_kg, 1)}{" "}
                 <span className="text-sm font-normal text-muted">kg</span>
               </p>
@@ -113,11 +111,11 @@ async function DashboardContent() {
           <Card>
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-muted uppercase">BMI</span>
-                <Gauge className="h-4 w-4 text-accent" aria-hidden="true" />
+                <span className="text-sm text-muted">BMI</span>
+                <Gauge className="h-4 w-4 text-muted" aria-hidden="true" />
               </div>
               <div className="mt-2 flex items-baseline gap-2.5">
-                <p className="font-mono text-2xl font-bold text-foreground tabular-nums">
+                <p className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                   {formatNumber(profile.metrics.bmi, 2)}
                 </p>
                 {bmiMeta && <Badge tone={bmiMeta.tone}>{bmiMeta.label}</Badge>}
@@ -133,10 +131,10 @@ async function DashboardContent() {
           <Card>
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-muted uppercase">BMR</span>
-                <Flame className="h-4 w-4 text-accent" aria-hidden="true" />
+                <span className="text-sm text-muted">BMR</span>
+                <Flame className="h-4 w-4 text-muted" aria-hidden="true" />
               </div>
-              <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+              <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                 {formatNumber(profile.metrics.bmr, 0)}{" "}
                 <span className="text-sm font-normal text-muted">kcal</span>
               </p>
@@ -147,10 +145,10 @@ async function DashboardContent() {
           <Card>
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-muted uppercase">TDEE</span>
-                <TrendingUp className="h-4 w-4 text-accent" aria-hidden="true" />
+                <span className="text-sm text-muted">TDEE</span>
+                <TrendingUp className="h-4 w-4 text-muted" aria-hidden="true" />
               </div>
-              <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+              <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                 {formatNumber(profile.metrics.tdee, 0)}{" "}
                 <span className="text-sm font-normal text-muted">kcal</span>
               </p>
@@ -159,10 +157,10 @@ async function DashboardContent() {
           </Card>
         </div>
       ) : (
-        <Card className="border-accent/30 bg-accent-soft/40">
+        <Card>
           <CardContent className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-foreground">
                 <Activity className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
@@ -243,7 +241,7 @@ async function DashboardContent() {
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-semibold text-foreground tabular-nums">
+                            <span className="text-xs font-semibold text-foreground tabular-nums">
                               {formatNumber(goal.progress.progress_percentage, 0)}%
                             </span>
                             <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
@@ -254,7 +252,7 @@ async function DashboardContent() {
                           achieved={goal.progress.is_achieved}
                           className="mt-2.5"
                         />
-                        <div className="mt-2 flex flex-wrap justify-between gap-2 font-mono text-xs text-muted tabular-nums">
+                        <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-muted tabular-nums">
                           <span>Current: {formatGoalValue(goal.current_value, goal.unit)}</span>
                           <span>Target: {formatGoalValue(goal.target_value, goal.unit)}</span>
                           <span>
@@ -328,7 +326,7 @@ async function DashboardContent() {
                           </p>
                         </div>
 
-                        <div className="text-right font-mono text-xs tabular-nums">
+                        <div className="text-right text-xs tabular-nums">
                           <p className="font-semibold text-foreground">
                             {formatWeightLoad(set.weight, set.weight_unit)} &times; {set.reps} reps
                           </p>
@@ -358,32 +356,32 @@ async function DashboardContent() {
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
-                <Award className="h-4 w-4 text-accent" aria-hidden="true" />
+                <Award className="h-4 w-4 text-muted" aria-hidden="true" />
                 <CardTitle className="text-base">Milestones Summary</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div className="flex items-center justify-between rounded-xl bg-surface-muted px-4 py-3">
                 <span className="text-muted">Active goals</span>
-                <span className="font-mono font-bold text-foreground tabular-nums">
+                <span className="font-semibold text-foreground tabular-nums">
                   {activeGoals.length}
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-xl bg-surface-muted px-4 py-3">
                 <span className="text-muted">Achieved goals</span>
-                <span className="font-mono font-bold text-accent tabular-nums">
+                <span className="font-semibold text-accent tabular-nums">
                   {achievedGoals.length}
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-xl bg-surface-muted px-4 py-3">
                 <span className="text-muted">Total goals</span>
-                <span className="font-mono font-bold text-foreground tabular-nums">
+                <span className="font-semibold text-foreground tabular-nums">
                   {goalsResponse.meta.total}
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-xl bg-surface-muted px-4 py-3">
                 <span className="text-muted">Training sets logged</span>
-                <span className="font-mono font-bold text-foreground tabular-nums">
+                <span className="font-semibold text-foreground tabular-nums">
                   {setsResponse.meta.total}
                 </span>
               </div>

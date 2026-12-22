@@ -28,7 +28,7 @@ export function GoalDetailActions({ goal }: { goal: UserGoal }) {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-accent" aria-hidden="true" />
+            <TrendingUp className="h-4 w-4 text-muted" aria-hidden="true" />
             <CardTitle className="text-base">Log New Progress</CardTitle>
           </div>
           <CardDescription>

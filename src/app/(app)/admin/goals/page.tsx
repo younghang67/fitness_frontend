@@ -246,7 +246,7 @@ export default function AdminGoalsPage(props: PageProps<"/admin/goals">) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           All Members&apos; Goals
         </h1>
         <p className="mt-1 text-sm text-muted">

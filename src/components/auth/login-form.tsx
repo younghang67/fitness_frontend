@@ -21,7 +21,7 @@ export function LoginForm({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">Welcome back</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground">Welcome back</h2>
         <p className="mt-1.5 text-sm text-muted">
           Sign in to access your fitness metrics, goals, and account settings.
         </p>
@@ -86,7 +86,10 @@ export function LoginForm({
 
       <p className="text-center text-sm text-muted">
         New to Kinetix?{" "}
-        <Link href="/register" className="font-semibold text-accent hover:text-accent-strong">
+        <Link
+          href="/register"
+          className="font-medium text-foreground underline-offset-4 hover:underline"
+        >
           Create an account
         </Link>
       </p>

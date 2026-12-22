@@ -102,20 +102,20 @@ async function TrainingSetsListContent({
       {sets.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-border bg-surface px-4 py-3.5">
-            <p className="text-xs font-semibold text-muted uppercase">Matching Sets</p>
-            <p className="mt-1 font-mono text-xl font-bold text-foreground tabular-nums">
+            <p className="text-sm text-muted">Matching Sets</p>
+            <p className="mt-1 text-xl font-semibold tracking-tight text-foreground tabular-nums">
               {formatNumber(total, 0)}
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-surface px-4 py-3.5">
-            <p className="text-xs font-semibold text-muted uppercase">Reps (This Page)</p>
-            <p className="mt-1 font-mono text-xl font-bold text-foreground tabular-nums">
+            <p className="text-sm text-muted">Reps (This Page)</p>
+            <p className="mt-1 text-xl font-semibold tracking-tight text-foreground tabular-nums">
               {formatNumber(totalRepsOnPage, 0)}
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-surface px-4 py-3.5">
-            <p className="text-xs font-semibold text-muted uppercase">Volume (This Page)</p>
-            <p className="mt-1 font-mono text-xl font-bold text-accent tabular-nums">
+            <p className="text-sm text-muted">Volume (This Page)</p>
+            <p className="mt-1 text-xl font-semibold tracking-tight text-accent tabular-nums">
               {kgVolumeOnPage > 0 && lbVolumeOnPage > 0
                 ? `${formatNumber(kgVolumeOnPage, 0)} kg · ${formatNumber(lbVolumeOnPage, 0)} lb`
                 : lbVolumeOnPage > 0
@@ -232,10 +232,8 @@ export default function TrainingPage(props: PageProps<"/training">) {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-xs font-semibold tracking-widest text-accent uppercase">
-            Strength Log
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <p className="text-sm font-medium text-muted">Strength Log</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Weight Training Sets
           </h1>
           <p className="mt-1 text-sm text-muted">

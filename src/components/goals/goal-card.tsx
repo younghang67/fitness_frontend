@@ -49,7 +49,7 @@ export function GoalCard({
         <div className="space-y-3.5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-foreground">
                 {goal.type === "weight" ? (
                   <Scale className="h-4 w-4" aria-hidden="true" />
                 ) : (
@@ -88,7 +88,7 @@ export function GoalCard({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted">Progress</span>
-              <span className="font-mono font-semibold text-foreground tabular-nums">
+              <span className="font-semibold text-foreground tabular-nums">
                 {formatNumber(goal.progress.progress_percentage, 1)}%
               </span>
             </div>
@@ -98,7 +98,7 @@ export function GoalCard({
             />
           </div>
 
-          <dl className="grid grid-cols-3 gap-2 rounded-xl bg-surface-muted p-3 text-center font-mono text-xs tabular-nums">
+          <dl className="grid grid-cols-3 gap-2 rounded-xl bg-surface-muted p-3 text-center text-xs tabular-nums">
             <div>
               <dt className="font-sans text-[11px] text-muted">Start</dt>
               <dd className="mt-0.5 font-semibold text-foreground">
@@ -122,7 +122,7 @@ export function GoalCard({
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
             <span>
               Remaining:{" "}
-              <strong className="font-mono text-foreground tabular-nums">
+              <strong className="text-foreground tabular-nums">
                 {formatGoalValue(goal.progress.remaining_value, goal.unit)}
               </strong>
             </span>

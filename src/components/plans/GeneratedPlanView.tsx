@@ -81,7 +81,7 @@ export function GeneratedPlanView({ result, onReset }: GeneratedPlanViewProps) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               {plan.name || "Your Weight Loss Plan"}
             </h2>
             {summary.needs_low_impact && (
@@ -110,10 +110,10 @@ export function GeneratedPlanView({ result, onReset }: GeneratedPlanViewProps) {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted uppercase">Target Calories</span>
-              <Flame className="h-4 w-4 text-accent" aria-hidden="true" />
+              <span className="text-sm text-muted">Target Calories</span>
+              <Flame className="h-4 w-4 text-muted" aria-hidden="true" />
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+            <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
               {formatNumber(summary.target_calories, 0)}{" "}
               <span className="text-sm font-normal text-muted">kcal/day</span>
             </p>
@@ -126,10 +126,10 @@ export function GeneratedPlanView({ result, onReset }: GeneratedPlanViewProps) {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted uppercase">Daily Protein</span>
-              <Beef className="h-4 w-4 text-accent" aria-hidden="true" />
+              <span className="text-sm text-muted">Daily Protein</span>
+              <Beef className="h-4 w-4 text-muted" aria-hidden="true" />
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold text-foreground tabular-nums">
+            <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
               {formatNumber(summary.protein_grams, 0)}{" "}
               <span className="text-sm font-normal text-muted">g/day</span>
             </p>
@@ -140,11 +140,11 @@ export function GeneratedPlanView({ result, onReset }: GeneratedPlanViewProps) {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted uppercase">BMI</span>
-              <Gauge className="h-4 w-4 text-accent" aria-hidden="true" />
+              <span className="text-sm text-muted">BMI</span>
+              <Gauge className="h-4 w-4 text-muted" aria-hidden="true" />
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <p className="font-mono text-2xl font-bold text-foreground tabular-nums">
+              <p className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                 {formatNumber(summary.bmi, 2)}
               </p>
               {summary.needs_low_impact && <Badge tone="sky">Low-Impact Mode Enabled</Badge>}
@@ -170,7 +170,7 @@ export function GeneratedPlanView({ result, onReset }: GeneratedPlanViewProps) {
               </CardDescription>
             </div>
             {activeDay && (
-              <span className="font-mono text-xs text-muted">
+              <span className="text-xs text-muted tabular-nums">
                 {sortedExercises.length} {sortedExercises.length === 1 ? "exercise" : "exercises"}
               </span>
             )}
@@ -195,7 +195,7 @@ export function GeneratedPlanView({ result, onReset }: GeneratedPlanViewProps) {
                       "cursor-pointer rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors",
                       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                       isSelected
-                        ? "border-accent bg-accent text-accent-foreground shadow-xs"
+                        ? "border-ink bg-ink text-ink-foreground"
                         : "border-border bg-surface text-muted hover:bg-surface-muted hover:text-foreground",
                     ].join(" ")}
                   >
@@ -229,7 +229,7 @@ export function GeneratedPlanView({ result, onReset }: GeneratedPlanViewProps) {
                     className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-start sm:justify-between"
                   >
                     <div className="flex min-w-0 items-start gap-3.5">
-                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted font-mono text-xs font-semibold text-muted tabular-nums">
+                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs font-semibold text-muted tabular-nums">
                         {index + 1}
                       </span>
                       <div className="min-w-0 space-y-1">
@@ -252,7 +252,7 @@ export function GeneratedPlanView({ result, onReset }: GeneratedPlanViewProps) {
                     </div>
 
                     <div className="flex shrink-0 flex-wrap items-center gap-2.5 pl-10 sm:pl-4">
-                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-muted px-3 py-1.5 font-mono text-xs font-semibold text-foreground tabular-nums">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-muted px-3 py-1.5 text-xs font-semibold text-foreground tabular-nums">
                         <Clock className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                         {item.rounds} × {item.work_sec}s / {item.rest_sec}s rest
                       </span>

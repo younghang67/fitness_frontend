@@ -45,10 +45,10 @@ function isNavItemActive(pathname: string, href: string): boolean {
 }
 
 function navLinkClasses(active: boolean): string {
-  return `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+  return `group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-150 ${
     active
-      ? "bg-accent-soft font-semibold text-accent"
-      : "text-muted hover:bg-surface-muted hover:text-foreground"
+      ? "bg-surface-muted font-medium text-foreground"
+      : "text-muted hover:bg-surface-muted/70 hover:text-foreground"
   }`;
 }
 
@@ -90,10 +90,8 @@ export function AdminNavLinks() {
   const onNavigate = useContext(OnNavigateContext);
 
   return (
-    <div className="mt-4 space-y-1 border-t border-border pt-4">
-      <p className="px-3.5 pb-1 font-mono text-[11px] font-semibold tracking-widest text-muted uppercase">
-        Admin
-      </p>
+    <div className="mt-6 space-y-0.5">
+      <p className="px-3 pb-1.5 text-xs font-medium text-muted/80">Admin</p>
       {ADMIN_NAV_ITEMS.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
@@ -124,19 +122,19 @@ export function AppShell({
   return (
     <div className="flex min-h-screen flex-1 bg-background">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-surface lg:flex">
-        <div className="flex h-16 items-center border-b border-border px-5">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-background lg:flex">
+        <div className="flex h-16 items-center px-5">
           <BrandLogo href="/dashboard" />
         </div>
-        <div className="flex-1 overflow-y-auto p-4">
-          <nav aria-label="Application navigation" className="space-y-1">
+        <div className="flex-1 overflow-y-auto px-3 py-2">
+          <nav aria-label="Application navigation" className="space-y-0.5">
             <Suspense fallback={<StaticNavLinks />}>
               <ActiveNavLinks />
             </Suspense>
             {adminNavItem}
           </nav>
         </div>
-        <div className="border-t border-border p-4">{userBadge}</div>
+        <div className="border-t border-border p-3">{userBadge}</div>
       </aside>
 
       {/* Mobile Drawer */}
@@ -146,10 +144,10 @@ export function AppShell({
             type="button"
             aria-label="Close navigation menu"
             onClick={closeMobile}
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-zinc-950/40 backdrop-blur-sm"
           />
-          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-border bg-surface shadow-2xl">
-            <div className="flex h-16 items-center justify-between border-b border-border px-5">
+          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-border bg-background shadow-lift">
+            <div className="flex h-16 items-center justify-between px-5">
               <BrandLogo href="/dashboard" />
               <button
                 type="button"
@@ -160,9 +158,9 @@ export function AppShell({
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-4">
+            <div className="flex-1 overflow-y-auto px-3 py-2">
               <OnNavigateContext value={closeMobile}>
-                <nav aria-label="Application navigation" className="space-y-1">
+                <nav aria-label="Application navigation" className="space-y-0.5">
                   <Suspense fallback={<StaticNavLinks onNavigate={closeMobile} />}>
                     <ActiveNavLinks onNavigate={closeMobile} />
                   </Suspense>
@@ -170,26 +168,26 @@ export function AppShell({
                 </nav>
               </OnNavigateContext>
             </div>
-            <div className="border-t border-border p-4">{userBadge}</div>
+            <div className="border-t border-border p-3">{userBadge}</div>
           </aside>
         </div>
       )}
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-surface/90 px-4 backdrop-blur-md lg:hidden">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/80 px-4 backdrop-blur-xl lg:hidden">
           <BrandLogo href="/dashboard" />
           <button
             type="button"
             aria-label="Open navigation"
             onClick={() => setMobileOpen(true)}
-            className="cursor-pointer rounded-xl border border-border p-2 text-foreground hover:bg-surface-muted"
+            className="cursor-pointer rounded-lg p-2 text-foreground transition-colors hover:bg-surface-muted"
           >
             <Menu className="h-5 w-5" />
           </button>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 animate-fade-up px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
           {children}
         </main>
       </div>
