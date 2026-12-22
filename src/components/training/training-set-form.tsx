@@ -11,11 +11,12 @@ import { Alert } from "@/components/ui/alert";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  DatePicker,
+  Dropdown,
   FieldError,
   FieldHint,
   FieldLabel,
   Input,
-  Select,
   Textarea,
 } from "@/components/ui/form-fields";
 import { WEIGHT_UNIT_OPTIONS } from "@/lib/constants";
@@ -137,6 +138,7 @@ export function TrainingSetForm({
                 value={weightInput}
                 onChange={(e) => setWeightInput(e.target.value)}
                 placeholder="0 for bodyweight"
+                suffix={weightUnit}
                 hasError={Boolean(state.errors?.weight)}
               />
               <FieldHint>Leave 0 or blank for bodyweight sets.</FieldHint>
@@ -145,19 +147,14 @@ export function TrainingSetForm({
 
             <div>
               <FieldLabel htmlFor="set-weight-unit">Weight unit</FieldLabel>
-              <Select
+              <Dropdown
                 id="set-weight-unit"
                 name="weight_unit"
                 value={weightUnit}
-                onChange={(e) => setWeightUnit(e.target.value as WeightUnit)}
+                onChange={(val) => setWeightUnit(val as WeightUnit)}
+                options={WEIGHT_UNIT_OPTIONS}
                 hasError={Boolean(state.errors?.weight_unit)}
-              >
-                {WEIGHT_UNIT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
+              />
               <FieldError errors={state.errors?.weight_unit} />
             </div>
           </div>
@@ -199,6 +196,7 @@ export function TrainingSetForm({
                 max="10"
                 defaultValue={set?.rpe ?? ""}
                 placeholder="e.g. 8.5"
+                suffix="/10"
                 hasError={Boolean(state.errors?.rpe)}
               />
               <FieldHint>Rate of Perceived Exertion (1–10).</FieldHint>
@@ -216,6 +214,7 @@ export function TrainingSetForm({
                 max="3600"
                 defaultValue={set?.rest_seconds ?? ""}
                 placeholder="e.g. 90"
+                suffix="sec"
                 hasError={Boolean(state.errors?.rest_seconds)}
               />
               <FieldHint>0–3,600 seconds.</FieldHint>
@@ -224,11 +223,12 @@ export function TrainingSetForm({
 
             <div>
               <FieldLabel htmlFor="set-performed-at">Performed at (UTC, optional)</FieldLabel>
-              <Input
+              <DatePicker
                 id="set-performed-at"
                 name="performed_at"
-                type="datetime-local"
+                mode="datetime"
                 defaultValue={toDateTimeLocalValue(set?.performed_at)}
+                placeholder="Now (UTC) if blank"
                 hasError={Boolean(state.errors?.performed_at)}
               />
               <FieldHint>Defaults to current timestamp if blank.</FieldHint>

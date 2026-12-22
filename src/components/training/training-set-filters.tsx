@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { RotateCcw, Search } from "lucide-react";
 import { UserAutocompleteInput } from "@/components/admin/user-autocomplete-input";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/form-fields";
+import { DatePicker, Dropdown, Input } from "@/components/ui/form-fields";
 import { WEIGHT_UNIT_OPTIONS } from "@/lib/constants";
 import type { UserAutocompleteItem } from "@/types/api";
 
@@ -139,8 +139,19 @@ export function TrainingSetFilters({
     performedTo
   );
 
+  const formKey = [
+    userId ?? "",
+    userName ?? "",
+    exerciseName ?? "",
+    weightUnit ?? "",
+    minReps ?? "",
+    performedFrom ?? "",
+    performedTo ?? "",
+  ].join("|");
+
   return (
     <form
+      key={formKey}
       onSubmit={handleSubmit}
       className="space-y-3 rounded-2xl border border-border bg-surface p-4"
     >
@@ -179,18 +190,13 @@ export function TrainingSetFilters({
           <label htmlFor={`${paramPrefix}filter-unit`} className="sr-only">
             Weight unit
           </label>
-          <Select
+          <Dropdown
             id={`${paramPrefix}filter-unit`}
             name="weight_unit"
             defaultValue={weightUnit ?? ""}
-          >
-            <option value="">All weight units</option>
-            {WEIGHT_UNIT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
+            placeholder="All weight units"
+            options={[{ value: "", label: "All weight units" }, ...WEIGHT_UNIT_OPTIONS]}
+          />
         </div>
 
         <div className={enableUserAutocomplete ? "sm:col-span-2" : "sm:col-span-3"}>
@@ -206,6 +212,7 @@ export function TrainingSetFilters({
             step="1"
             defaultValue={minReps ?? ""}
             placeholder="Min reps"
+            suffix="reps"
           />
         </div>
       </div>
@@ -218,11 +225,11 @@ export function TrainingSetFilters({
           >
             Performed from
           </label>
-          <Input
+          <DatePicker
             id={`${paramPrefix}filter-from`}
             name="performed_from"
-            type="date"
             defaultValue={performedFrom ?? ""}
+            placeholder="Start date"
           />
         </div>
 
@@ -233,11 +240,11 @@ export function TrainingSetFilters({
           >
             Performed to
           </label>
-          <Input
+          <DatePicker
             id={`${paramPrefix}filter-to`}
             name="performed_to"
-            type="date"
             defaultValue={performedTo ?? ""}
+            placeholder="End date"
           />
         </div>
 

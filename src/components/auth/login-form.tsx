@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { Lock, Mail } from "lucide-react";
 import { loginAction } from "@/actions/auth";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -55,6 +56,7 @@ export function LoginForm({
             name="email"
             type="email"
             autoComplete="email"
+            leadingIcon={<Mail className="h-4 w-4" aria-hidden="true" />}
             required
             placeholder="alex@example.com"
             hasError={Boolean(state.errors?.email)}
@@ -69,6 +71,7 @@ export function LoginForm({
             name="password"
             type="password"
             autoComplete="current-password"
+            leadingIcon={<Lock className="h-4 w-4" aria-hidden="true" />}
             required
             placeholder="Enter your password"
             hasError={Boolean(state.errors?.password)}

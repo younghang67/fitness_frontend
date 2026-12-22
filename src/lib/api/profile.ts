@@ -13,6 +13,9 @@ export interface CreateProfilePayload {
   height_cm: number;
   weight_kg: number;
   body_fat_percentage?: number | null;
+  neck_circumference?: number | null;
+  waist_circumference?: number | null;
+  hip_circumference?: number | null;
   gender?: Gender | null;
   activity_level: ActivityLevel;
   experience_level: ExperienceLevel;

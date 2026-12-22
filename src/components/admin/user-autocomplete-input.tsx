@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Loader2, User as UserIcon, X } from "lucide-react";
+import { Check, Loader2, User as UserIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/form-fields";
 import type { UserAutocompleteItem } from "@/types/api";
@@ -136,53 +136,41 @@ export function UserAutocompleteInput({
   return (
     <div ref={containerRef} className="relative">
       <input type="hidden" name="user_id" value={selectedUserId ? String(selectedUserId) : ""} />
-      <div className="relative">
-        <Input
-          id={id}
-          name="user_name"
-          type="text"
-          role="combobox"
-          autoComplete="off"
-          aria-autocomplete="list"
-          aria-expanded={open}
-          aria-controls={listboxId}
-          aria-activedescendant={
-            activeIndex >= 0 && suggestions[activeIndex]
-              ? `${listboxId}-option-${suggestions[activeIndex].id}`
-              : undefined
-          }
-          value={inputValue}
-          onFocus={() => setOpen(true)}
-          onChange={(e) => handleInputChange(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={placeholder}
-          className="pr-9"
-        />
-
-        <div className="absolute inset-y-0 right-2.5 flex items-center gap-1">
-          {loading ? (
+      <Input
+        id={id}
+        name="user_name"
+        type="text"
+        role="combobox"
+        autoComplete="off"
+        aria-autocomplete="list"
+        aria-expanded={open}
+        aria-controls={listboxId}
+        aria-activedescendant={
+          activeIndex >= 0 && suggestions[activeIndex]
+            ? `${listboxId}-option-${suggestions[activeIndex].id}`
+            : undefined
+        }
+        value={inputValue}
+        onFocus={() => setOpen(true)}
+        onChange={(e) => handleInputChange(e.target.value)}
+        onKeyDown={handleKeyDown}
+        placeholder={placeholder}
+        leadingIcon={<UserIcon className="h-4 w-4" aria-hidden="true" />}
+        trailingIcon={
+          loading ? (
             <Loader2 className="h-4 w-4 animate-spin text-muted" aria-hidden="true" />
-          ) : inputValue || selectedUserId ? (
-            <button
-              type="button"
-              onClick={handleClear}
-              aria-label="Clear member filter"
-              className="cursor-pointer rounded-md p-1 text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          ) : (
-            <UserIcon className="pointer-events-none h-4 w-4 text-muted/70" aria-hidden="true" />
-          )}
-        </div>
-      </div>
+          ) : null
+        }
+        clearable={!loading && Boolean(inputValue || selectedUserId)}
+        onClear={handleClear}
+      />
 
       {open && (
         <ul
           id={listboxId}
           role="listbox"
           aria-label="Matching members"
-          className="absolute z-30 mt-1.5 max-h-64 w-full overflow-y-auto rounded-xl border border-border bg-surface p-1.5 shadow-lg"
+          className="ui-popover-enter absolute z-30 mt-1.5 max-h-64 w-full overflow-y-auto rounded-2xl border border-border bg-surface p-1.5 shadow-xl shadow-slate-950/12 dark:shadow-slate-950/50"
         >
           {loading && suggestions.length === 0 ? (
             <li className="px-3 py-2.5 text-xs text-muted">Searching members...</li>
@@ -206,19 +194,30 @@ export function UserAutocompleteInput({
                     handleSelect(item);
                   }}
                   onMouseEnter={() => setActiveIndex(idx)}
-                  className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors ${
-                    isHighlighted
+                  className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
+                    isSelected
                       ? "bg-accent-soft text-foreground"
-                      : "text-foreground hover:bg-surface-muted"
+                      : isHighlighted
+                        ? "bg-surface-muted text-foreground"
+                        : "text-foreground hover:bg-surface-muted/70"
                   }`}
                 >
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-foreground">{item.name}</p>
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={`truncate ${
+                        isSelected ? "font-semibold text-accent" : "font-semibold text-foreground"
+                      }`}
+                    >
+                      {item.name}
+                    </p>
                     <p className="truncate text-[11px] text-muted">
                       #{item.id} · {item.email}
                     </p>
                   </div>
-                  {!item.is_active && <Badge tone="rose">Deactivated</Badge>}
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {!item.is_active && <Badge tone="rose">Deactivated</Badge>}
+                    {isSelected && <Check className="h-3.5 w-3.5 text-accent" aria-hidden="true" />}
+                  </div>
                 </li>
               );
             })

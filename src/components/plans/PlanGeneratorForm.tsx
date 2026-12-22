@@ -244,6 +244,7 @@ export function PlanGeneratorForm({ onSuccess, initialValues, token }: PlanGener
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
                   disabled={isLoading}
+                  suffix="yrs"
                   required
                   hasError={Boolean(fieldErrors?.age)}
                   placeholder="30"
@@ -265,6 +266,7 @@ export function PlanGeneratorForm({ onSuccess, initialValues, token }: PlanGener
                   value={heightCm}
                   onChange={(e) => setHeightCm(e.target.value)}
                   disabled={isLoading}
+                  suffix="cm"
                   required
                   hasError={Boolean(fieldErrors?.height_cm)}
                   placeholder="175"
@@ -286,6 +288,7 @@ export function PlanGeneratorForm({ onSuccess, initialValues, token }: PlanGener
                   value={weightKg}
                   onChange={(e) => setWeightKg(e.target.value)}
                   disabled={isLoading}
+                  suffix="kg"
                   required
                   hasError={Boolean(fieldErrors?.weight_kg)}
                   placeholder="80"

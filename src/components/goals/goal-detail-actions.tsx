@@ -53,6 +53,7 @@ export function GoalDetailActions({ goal }: { goal: UserGoal }) {
                 min="0.01"
                 max="999999.99"
                 defaultValue={goal.current_value}
+                suffix={goal.unit}
                 required
                 hasError={Boolean(state.errors?.current_value)}
               />

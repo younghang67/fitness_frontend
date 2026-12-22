@@ -80,7 +80,15 @@ export async function requestJson<T>(path: string, options: ApiRequestOptions = 
       body: body !== undefined ? JSON.stringify(body) : undefined,
       cache: "no-store",
     });
-  } catch {
+  } catch (error) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "digest" in error &&
+      typeof (error as { digest?: unknown }).digest === "string"
+    ) {
+      throw error;
+    }
     throw new ApiError(
       503,
       `Unable to connect to the Fitness API at ${baseUrl}. Make sure the Laravel backend server is running.`
